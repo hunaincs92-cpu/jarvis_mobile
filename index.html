@@ -6,81 +6,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050b18">
 <title>JARVIS AI</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#050b18;color:#e5f4ff;
- font-family:Arial,sans-serif;min-height:100vh;
- display:flex;justify-content:center;
-}
+body{margin:0;background:#050b18;color:#e5f4ff;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center}
 .app{width:100%;max-width:600px;padding:22px}
 h1{text-align:center;color:#36caff;letter-spacing:5px}
 .status{text-align:center;color:#7de8ff;font-size:13px}
-.circle{
- width:145px;height:145px;border:3px solid #25caff;
- border-radius:50%;margin:30px auto;
- display:flex;align-items:center;justify-content:center;
- font-size:55px;box-shadow:0 0 30px #087ca8;
-}
-.chat{
- height:45vh;overflow-y:auto;border:1px solid #174a68;
- border-radius:15px;padding:15px;background:#081525;
-}
-.msg{
- margin:12px 0;padding:12px;border-radius:10px;
- line-height:1.5;white-space:pre-wrap;
-}
+.circle{width:145px;height:145px;border:3px solid #25caff;border-radius:50%;margin:30px auto;display:flex;align-items:center;justify-content:center;font-size:55px;box-shadow:0 0 30px #087ca8}
+.chat{height:45vh;overflow-y:auto;border:1px solid #174a68;border-radius:15px;padding:15px;background:#081525}
+.msg{margin:12px 0;padding:12px;border-radius:10px;line-height:1.5;white-space:pre-wrap}
 .user{background:#123a56;text-align:right}
 .ai{background:#102438}
 .controls{display:flex;gap:8px;margin-top:15px}
-input{
- flex:1;min-width:0;padding:14px;border-radius:10px;
- border:1px solid #23799e;background:#0c1c2d;color:white;
-}
-button{
- padding:13px;border:0;border-radius:10px;
- background:#087fae;color:white;font-weight:bold;
- cursor:pointer;
-}
+input{flex:1;min-width:0;padding:14px;border-radius:10px;border:1px solid #23799e;background:#0c1c2d;color:white}
+button{padding:13px;border:0;border-radius:10px;background:#087fae;color:white;font-weight:bold;cursor:pointer}
 .mic{width:100%;margin-top:10px;background:#174c70}
 button:disabled{opacity:.5}
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <h1>J.A.R.V.I.S</h1>
-
 <div class="status" id="status">● JARVIS AI ONLINE</div>
-
 <div class="circle" id="face">🤖</div>
-
 <div class="chat" id="chat">
-<div class="msg ai">
-Hello Sir! 👋 Main JARVIS hoon. Aaj main aapki kya madad kar sakta hoon? ❤️
+<div class="msg ai">Hello Sir! Main JARVIS hoon. Aaj main aapki kya madad kar sakta hoon?</div>
 </div>
-</div>
-
 <div class="controls">
 <input id="message" placeholder="Message JARVIS...">
 <button id="sendBtn" onclick="send()">SEND</button>
 </div>
-
 <button class="mic" onclick="listen()">🎤 SPEAK TO JARVIS</button>
-
 </div>
 
 <script>
 const API_URL="https://silent-night-a7f4.hunaincs92.workers.dev/";
-
 const chat=document.getElementById("chat");
 const face=document.getElementById("face");
 const statusText=document.getElementById("status");
 const input=document.getElementById("message");
 const sendBtn=document.getElementById("sendBtn");
-
 let messages=[];
 
 function add(text,type){
@@ -91,26 +56,34 @@ function add(text,type){
  chat.scrollTop=chat.scrollHeight;
 }
 
-// Emojis screen par rahenge, voice mein nahi bolenge.
+// Remove emojis, symbols and Markdown before speaking.
+function cleanForSpeech(text){
+ return text
+  .replace(/https?:\/\/\S+/gi,"")
+  .replace(/```[\s\S]*?```/g,"")
+  .replace(/`([^`]*)`/g,"$1")
+  .replace(/[*_~#>|]/g,"")
+  .replace(/\p{Extended_Pictographic}/gu,"")
+  .replace(/\p{Emoji_Component}/gu,"")
+  .replace(/[^\p{L}\p{N}\s.,!?;:'"-]/gu," ")
+  .replace(/\s+/g," ")
+  .trim();
+}
+
 function speak(text){
  if(!("speechSynthesis" in window))return;
 
- const cleanText=text
-  .replace(/\p{Extended_Pictographic}/gu,"")
-  .replace(/[*#_~`]/g,"")
-  .replace(/\s+/g," ")
-  .trim();
-
- if(!cleanText)return;
-
  speechSynthesis.cancel();
 
- const u=new SpeechSynthesisUtterance(cleanText);
- u.lang="en-US";
- u.rate=0.95;
- u.pitch=1;
+ const clean=cleanForSpeech(text);
+ if(!clean)return;
 
- speechSynthesis.speak(u);
+ const utterance=new SpeechSynthesisUtterance(clean);
+ utterance.lang="en-US";
+ utterance.rate=0.95;
+ utterance.pitch=1;
+
+ speechSynthesis.speak(utterance);
 }
 
 async function send(){
@@ -119,10 +92,9 @@ async function send(){
 
  add(text,"user");
  input.value="";
-
  sendBtn.disabled=true;
  face.textContent="🧠";
- statusText.textContent="● JARVIS IS THINKING...";
+ statusText.textContent="● THINKING...";
 
  messages.push({role:"user",content:text});
 
@@ -134,18 +106,14 @@ async function send(){
   });
 
   const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.error || "API request failed");
-  }
+  if(!response.ok)throw new Error(data.error||"API error");
 
   const reply=data.choices?.[0]?.message?.content;
-
   if(!reply)throw new Error("Empty AI response");
 
   messages.push({role:"assistant",content:reply});
-
   add(reply,"ai");
+
   speak(reply);
 
   face.textContent="🤖";
@@ -153,12 +121,9 @@ async function send(){
 
  }catch(error){
   messages.pop();
-
-  add("Sorry Sir! Connection error: "+error.message,"ai");
-
+  add("Connection error: "+error.message,"ai");
   face.textContent="⚠️";
   statusText.textContent="● CONNECTION ERROR";
-
  }finally{
   sendBtn.disabled=false;
  }
@@ -166,39 +131,14 @@ async function send(){
 
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-
- if(!SR){
-  alert("Voice recognition ke liye Chrome use karein.");
-  return;
- }
+ if(!SR){alert("Please use Chrome for voice recognition.");return;}
 
  const r=new SR();
-
  r.lang="en-US";
- r.interimResults=false;
-
- r.onstart=()=>{
-  face.textContent="🎤";
-  statusText.textContent="● LISTENING...";
- };
-
- r.onresult=e=>{
-  input.value=e.results[0][0].transcript;
-  send();
- };
-
- r.onerror=()=>{
-  alert("Microphone permission check karein.");
-  face.textContent="🤖";
- };
-
- r.onend=()=>{
-  if(!sendBtn.disabled){
-   face.textContent="🤖";
-   statusText.textContent="● JARVIS AI ONLINE";
-  }
- };
-
+ r.onstart=()=>{face.textContent="🎤";statusText.textContent="● LISTENING..."};
+ r.onresult=e=>{input.value=e.results[0][0].transcript;send()};
+ r.onerror=()=>alert("Microphone permission check karein.");
+ r.onend=()=>{if(!sendBtn.disabled){face.textContent="🤖";statusText.textContent="● JARVIS AI ONLINE"}};
  r.start();
 }
 
@@ -206,6 +146,5 @@ input.addEventListener("keydown",e=>{
  if(e.key==="Enter")send();
 });
 </script>
-
 </body>
 </html>
