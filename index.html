@@ -10,8 +10,7 @@
 body{
  margin:0;background:#07111d;color:#e8f7ff;
  font-family:Arial,sans-serif;min-height:100vh;
- display:flex;justify-content:center;align-items:center;
- padding:15px
+ display:flex;justify-content:center;align-items:center;padding:15px
 }
 .app{width:100%;max-width:650px;text-align:center}
 h1{letter-spacing:7px;color:#36d9ff}
@@ -34,13 +33,11 @@ h1{letter-spacing:7px;color:#36d9ff}
 .controls{display:flex;gap:8px}
 input{
  flex:1;min-width:0;padding:14px;border-radius:10px;
- border:1px solid #287b9b;background:#10283a;color:white;
- font-size:16px
+ border:1px solid #287b9b;background:#10283a;color:white;font-size:16px
 }
 button{
  padding:13px;border:0;border-radius:10px;
- background:#13a9d5;color:white;font-weight:bold;
- cursor:pointer
+ background:#13a9d5;color:white;font-weight:bold;cursor:pointer
 }
 .mic{width:100%;margin-top:10px;background:#087b9e}
 button:disabled{opacity:.5}
@@ -51,43 +48,37 @@ button:disabled{opacity:.5}
 <h1>J.A.R.V.I.S</h1>
 <div class="face">🤖</div>
 <div id="status">Your personal AI assistant is online.</div>
-
 <div id="chat">
-<div class="msg bot">JARVIS: Hello! Main online hoon. Bolo boss, kya karna hai? 😎</div>
+<div class="msg bot">JARVIS: Hello boss! Main online hoon. Kya haal hai? 😎</div>
 </div>
-
 <div class="controls">
 <input id="message" placeholder="Message JARVIS..." autocomplete="off">
 <button id="sendBtn" onclick="send()">SEND</button>
 </div>
 <button class="mic" onclick="listen()">🎤 SPEAK TO JARVIS</button>
-
 </div>
 
 <script>
-const API_URL="https://silent-night-a7f4.hunaincs.workers.dev/";
+const API_URL="https://silent-night-a7f4.hunaincs92.workers.dev/";
 
 let messages=[];
 let selectedVoice=null;
 
+const systemMessage={
+ role:"system",
+ content:"You are JARVIS, a friendly, intelligent and expressive personal AI assistant. Speak naturally in Roman Urdu or English. Be warm, caring, funny, witty and professional. Address the user as boss occasionally. Use emojis naturally but never overdo them. Give clear, simple answers. Maintain conversation context."
+};
+
 function loadVoice(){
  const voices=speechSynthesis.getVoices();
  if(!voices.length)return;
-
- const maleHints=[
-  "david","mark","guy","james","daniel",
-  "alex","microsoft ryan","george","aaron"
- ];
-
+ const hints=["david","mark","guy","james","daniel","alex","george","aaron","ryan"];
  const english=voices.filter(v=>v.lang.toLowerCase().startsWith("en"));
-
  selectedVoice=
-  english.find(v=>maleHints.some(h=>v.name.toLowerCase().includes(h)))
-  || english.find(v=>v.lang.toLowerCase()==="en-us")
-  || english[0]
-  || voices[0];
+ english.find(v=>hints.some(h=>v.name.toLowerCase().includes(h)))
+ ||english.find(v=>v.lang.toLowerCase()==="en-us")
+ ||english[0]||voices[0];
 }
-
 loadVoice();
 speechSynthesis.onvoiceschanged=loadVoice;
 
@@ -100,25 +91,20 @@ function cleanForSpeech(text){
  .replace(/\p{Extended_Pictographic}/gu,"")
  .replace(/\p{Emoji_Component}/gu,"")
  .replace(/[^\p{L}\p{N}\s.,!?;:'"-]/gu," ")
- .replace(/\s+/g," ")
- .trim();
+ .replace(/\s+/g," ").trim();
 }
 
 function speak(text){
  if(!("speechSynthesis" in window))return;
  speechSynthesis.cancel();
-
  const clean=cleanForSpeech(text);
  if(!clean)return;
-
  const utterance=new SpeechSynthesisUtterance(clean);
  if(selectedVoice)utterance.voice=selectedVoice;
-
  utterance.lang=selectedVoice?.lang||"en-US";
  utterance.rate=0.88;
  utterance.pitch=0.85;
  utterance.volume=1;
-
  speechSynthesis.speak(utterance);
 }
 
@@ -135,13 +121,11 @@ async function send(){
  const input=document.getElementById("message");
  const button=document.getElementById("sendBtn");
  const text=input.value.trim();
-
  if(!text)return;
 
  input.value="";
  addMessage(text,"user");
  messages.push({role:"user",content:text});
-
  document.getElementById("status").textContent="JARVIS is thinking...";
  button.disabled=true;
 
@@ -149,23 +133,15 @@ async function send(){
   const response=await fetch(API_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:messages.slice(-20)})
+   body:JSON.stringify({messages:[systemMessage,...messages.slice(-20)]})
   });
-
   const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.error||"API request failed");
-  }
-
+  if(!response.ok)throw new Error(data.error||"Request failed");
   const reply=data.choices?.[0]?.message?.content;
-
   if(!reply)throw new Error("Empty AI response");
-
   messages.push({role:"assistant",content:reply});
   addMessage(reply,"bot");
   speak(reply);
-
   document.getElementById("status").textContent="JARVIS is online and ready.";
  }catch(error){
   addMessage("Boss, connection mein problem aa gayi. Please dobara try karo.","bot");
@@ -182,35 +158,24 @@ document.getElementById("message").addEventListener("keydown",e=>{
 });
 
 function listen(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-
- if(!SpeechRecognition){
-  alert("Voice input is not supported in this browser.");
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){
+  alert("Voice input supported nahi hai. Chrome use karo.");
   return;
  }
-
- const recognition=new SpeechRecognition();
+ const recognition=new Recognition();
  recognition.lang="en-US";
  recognition.interimResults=false;
- recognition.maxAlternatives=1;
-
- document.getElementById("status").textContent="Listening...";
-
+ recognition.onstart=()=>document.getElementById("status").textContent="Listening...";
  recognition.onresult=e=>{
   document.getElementById("message").value=e.results[0][0].transcript;
   send();
  };
-
- recognition.onerror=()=>{
-  document.getElementById("status").textContent="Mic error. Try again.";
- };
-
+ recognition.onerror=()=>document.getElementById("status").textContent="Mic error. Try again.";
  recognition.onend=()=>{
-  if(document.getElementById("status").textContent==="Listening..."){
+  if(document.getElementById("status").textContent==="Listening...")
    document.getElementById("status").textContent="JARVIS is online.";
-  }
  };
-
  recognition.start();
 }
 </script>
