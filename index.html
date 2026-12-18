@@ -8,176 +8,222 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#07111d;color:#e8f7ff;
- font-family:Arial,sans-serif;min-height:100vh;
- display:flex;justify-content:center;align-items:center;padding:15px
+  margin:0;background:#07111e;color:#eaf6ff;
+  font-family:Arial,sans-serif;min-height:100vh;
+  display:flex;justify-content:center;
 }
-.app{width:100%;max-width:650px;text-align:center}
-h1{letter-spacing:7px;color:#36d9ff}
+.app{width:100%;max-width:600px;padding:22px;display:flex;flex-direction:column;min-height:100vh}
+h1{text-align:center;letter-spacing:5px;color:#36d9ff}
+.status{text-align:center;color:#75a9bd;font-size:13px}
 .face{
- width:125px;height:125px;border-radius:50%;
- border:3px solid #36d9ff;margin:20px auto;
- box-shadow:0 0 35px #159acb;
- display:flex;align-items:center;justify-content:center;
- font-size:45px;background:#0c2638
+  width:115px;height:115px;border:2px solid #28d9ff;
+  border-radius:50%;margin:22px auto;
+  box-shadow:0 0 28px #008bbd;
+  display:flex;align-items:center;justify-content:center;
+  font-size:45px;
 }
-#status{color:#7bdfff;margin:12px}
 #chat{
- height:350px;overflow-y:auto;text-align:left;
- background:#0c1c2b;border:1px solid #174b67;
- border-radius:15px;padding:15px;margin:15px 0
+  flex:1;min-height:250px;max-height:48vh;overflow-y:auto;
+  padding:12px;background:#0c1c2d;border-radius:15px;
 }
-.msg{padding:11px;margin:10px 0;border-radius:10px;line-height:1.5;overflow-wrap:anywhere}
-.user{background:#123c55}
-.bot{background:#172b3d}
-.controls{display:flex;gap:8px}
+.msg{padding:12px;margin:9px 0;border-radius:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#12415a;margin-left:35px}
+.ai{background:#172c40;margin-right:25px}
+.controls{display:flex;gap:8px;margin-top:14px}
 input{
- flex:1;min-width:0;padding:14px;border-radius:10px;
- border:1px solid #287b9b;background:#10283a;color:white;font-size:16px
+  min-width:0;flex:1;padding:14px;border-radius:12px;
+  border:1px solid #28617a;background:#10263a;color:white;font-size:16px
 }
 button{
- padding:13px;border:0;border-radius:10px;
- background:#13a9d5;color:white;font-weight:bold;cursor:pointer
+  border:0;border-radius:12px;padding:13px 16px;
+  background:#08bde9;color:#00131d;font-weight:bold;cursor:pointer
 }
-.mic{width:100%;margin-top:10px;background:#087b9e}
+#mic{width:100%;margin-top:10px;background:#163d56;color:white}
 button:disabled{opacity:.5}
+.small{text-align:center;color:#7796a8;font-size:12px;margin-top:12px}
 </style>
 </head>
 <body>
 <div class="app">
-<h1>J.A.R.V.I.S</h1>
-<div class="face">🤖</div>
-<div id="status">Your personal AI assistant is online.</div>
-<div id="chat">
-<div class="msg bot">JARVIS: Hello boss! Main online hoon. Kya haal hai? 😎</div>
-</div>
-<div class="controls">
-<input id="message" placeholder="Message JARVIS..." autocomplete="off">
-<button id="sendBtn" onclick="send()">SEND</button>
-</div>
-<button class="mic" onclick="listen()">🎤 SPEAK TO JARVIS</button>
+  <h1>J.A.R.V.I.S</h1>
+  <div class="status" id="status">ONLINE • ELEVENLABS VOICE</div>
+  <div class="face">🤖</div>
+
+  <div id="chat">
+    <div class="msg ai">Hello boss! Main JARVIS hoon. Bataiye, aaj kya karna hai? 😎</div>
+  </div>
+
+  <div class="controls">
+    <input id="message" placeholder="Message JARVIS..." autocomplete="off">
+    <button id="sendBtn" onclick="send()">SEND</button>
+  </div>
+  <button id="mic" onclick="listen()">🎙 SPEAK TO JARVIS</button>
+  <div class="small">Powered by Groq + ElevenLabs</div>
 </div>
 
 <script>
-const API_URL="https://silent-night-a7f4.hunaincs92.workers.dev/";
+const API_URL = "https://silent-night-a7f4.hunaincs92.workers.dev/";
 
-let messages=[];
-let selectedVoice=null;
+let messages = [];
+let currentAudio = null;
 
-const systemMessage={
- role:"system",
- content:"You are JARVIS, a friendly, intelligent and expressive personal AI assistant. Speak naturally in Roman Urdu or English. Be warm, caring, funny, witty and professional. Address the user as boss occasionally. Use emojis naturally but never overdo them. Give clear, simple answers. Maintain conversation context."
-};
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const statusText = document.getElementById("status");
+const sendBtn = document.getElementById("sendBtn");
 
-function loadVoice(){
- const voices=speechSynthesis.getVoices();
- if(!voices.length)return;
- const hints=["david","mark","guy","james","daniel","alex","george","aaron","ryan"];
- const english=voices.filter(v=>v.lang.toLowerCase().startsWith("en"));
- selectedVoice=
- english.find(v=>hints.some(h=>v.name.toLowerCase().includes(h)))
- ||english.find(v=>v.lang.toLowerCase()==="en-us")
- ||english[0]||voices[0];
-}
-loadVoice();
-speechSynthesis.onvoiceschanged=loadVoice;
-
-function cleanForSpeech(text){
- return text
- .replace(/https?:\/\/\S+/gi,"")
- .replace(/```[\s\S]*?```/g,"")
- .replace(/`([^`]*)`/g,"$1")
- .replace(/[*_~#>|]/g,"")
- .replace(/\p{Extended_Pictographic}/gu,"")
- .replace(/\p{Emoji_Component}/gu,"")
- .replace(/[^\p{L}\p{N}\s.,!?;:'"-]/gu," ")
- .replace(/\s+/g," ").trim();
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
 }
 
-function speak(text){
- if(!("speechSynthesis" in window))return;
- speechSynthesis.cancel();
- const clean=cleanForSpeech(text);
- if(!clean)return;
- const utterance=new SpeechSynthesisUtterance(clean);
- if(selectedVoice)utterance.voice=selectedVoice;
- utterance.lang=selectedVoice?.lang||"en-US";
- utterance.rate=0.88;
- utterance.pitch=0.85;
- utterance.volume=1;
- speechSynthesis.speak(utterance);
+function cleanForSpeech(text) {
+  return text
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/[*_~#>|]/g, "")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\p{Emoji_Component}/gu, "")
+    .replace(/[^\p{L}\p{N}\s.,!?;:'"-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-function addMessage(text,type){
- const chat=document.getElementById("chat");
- const div=document.createElement("div");
- div.className="msg "+type;
- div.textContent=(type==="user"?"YOU: ":"JARVIS: ")+text;
- chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
+async function speak(text) {
+  const cleanText = cleanForSpeech(text);
+  if (!cleanText) return;
+
+  try {
+    statusText.textContent = "JARVIS IS SPEAKING...";
+
+    if (currentAudio) {
+      currentAudio.pause();
+      URL.revokeObjectURL(currentAudio.src);
+      currentAudio = null;
+    }
+
+    const response = await fetch(API_URL + "tts", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: cleanText})
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(error);
+    }
+
+    const audioBlob = await response.blob();
+    const audioURL = URL.createObjectURL(audioBlob);
+
+    currentAudio = new Audio(audioURL);
+
+    currentAudio.onended = () => {
+      URL.revokeObjectURL(audioURL);
+      currentAudio = null;
+      statusText.textContent = "ONLINE • READY";
+    };
+
+    currentAudio.onerror = () => {
+      URL.revokeObjectURL(audioURL);
+      currentAudio = null;
+      statusText.textContent = "AUDIO ERROR";
+    };
+
+    await currentAudio.play();
+
+  } catch (error) {
+    console.error("Voice error:", error);
+    statusText.textContent = "VOICE ERROR • CHECK CONNECTION";
+    addMessage("Voice error: " + error.message, "ai");
+  }
 }
 
-async function send(){
- const input=document.getElementById("message");
- const button=document.getElementById("sendBtn");
- const text=input.value.trim();
- if(!text)return;
+async function send() {
+  const text = input.value.trim();
+  if (!text) return;
 
- input.value="";
- addMessage(text,"user");
- messages.push({role:"user",content:text});
- document.getElementById("status").textContent="JARVIS is thinking...";
- button.disabled=true;
+  input.value = "";
+  addMessage(text, "user");
 
- try{
-  const response=await fetch(API_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:[systemMessage,...messages.slice(-20)]})
-  });
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Request failed");
-  const reply=data.choices?.[0]?.message?.content;
-  if(!reply)throw new Error("Empty AI response");
-  messages.push({role:"assistant",content:reply});
-  addMessage(reply,"bot");
-  speak(reply);
-  document.getElementById("status").textContent="JARVIS is online and ready.";
- }catch(error){
-  addMessage("Boss, connection mein problem aa gayi. Please dobara try karo.","bot");
-  document.getElementById("status").textContent="Connection error";
-  console.error(error);
- }finally{
-  button.disabled=false;
-  input.focus();
- }
+  messages.push({role:"user", content:text});
+  sendBtn.disabled = true;
+  statusText.textContent = "JARVIS IS THINKING...";
+
+  try {
+    const response = await fetch(API_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:messages.slice(-20)})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Chat request failed");
+    }
+
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply) throw new Error("Empty AI response");
+
+    messages.push({role:"assistant", content:reply});
+    addMessage(reply, "ai");
+
+    await speak(reply);
+
+    if (!currentAudio) statusText.textContent = "ONLINE • READY";
+
+  } catch (error) {
+    console.error(error);
+    addMessage("Boss, connection mein problem hai: " + error.message, "ai");
+    statusText.textContent = "CONNECTION ERROR";
+  } finally {
+    sendBtn.disabled = false;
+  }
 }
 
-document.getElementById("message").addEventListener("keydown",e=>{
- if(e.key==="Enter")send();
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.continuous = false;
+
+  statusText.textContent = "LISTENING...";
+
+  recognition.onresult = (event) => {
+    input.value = event.results[0][0].transcript;
+    send();
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "MIC ERROR";
+  };
+
+  recognition.onend = () => {
+    if (statusText.textContent === "LISTENING...") {
+      statusText.textContent = "ONLINE • READY";
+    }
+  };
+
+  recognition.start();
+}
+
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") send();
 });
-
-function listen(){
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Recognition){
-  alert("Voice input supported nahi hai. Chrome use karo.");
-  return;
- }
- const recognition=new Recognition();
- recognition.lang="en-US";
- recognition.interimResults=false;
- recognition.onstart=()=>document.getElementById("status").textContent="Listening...";
- recognition.onresult=e=>{
-  document.getElementById("message").value=e.results[0][0].transcript;
-  send();
- };
- recognition.onerror=()=>document.getElementById("status").textContent="Mic error. Try again.";
- recognition.onend=()=>{
-  if(document.getElementById("status").textContent==="Listening...")
-   document.getElementById("status").textContent="JARVIS is online.";
- };
- recognition.start();
-}
 </script>
 </body>
 </html>
