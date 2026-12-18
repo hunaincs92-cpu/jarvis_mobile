@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050b18">
 <title>JARVIS AI</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -26,7 +27,10 @@ h1{text-align:center;color:#36caff;letter-spacing:5px}
  height:45vh;overflow-y:auto;border:1px solid #174a68;
  border-radius:15px;padding:15px;background:#081525;
 }
-.msg{margin:12px 0;padding:12px;border-radius:10px;line-height:1.5;white-space:pre-wrap}
+.msg{
+ margin:12px 0;padding:12px;border-radius:10px;
+ line-height:1.5;white-space:pre-wrap;
+}
 .user{background:#123a56;text-align:right}
 .ai{background:#102438}
 .controls{display:flex;gap:8px;margin-top:15px}
@@ -36,25 +40,36 @@ input{
 }
 button{
  padding:13px;border:0;border-radius:10px;
- background:#087fae;color:white;font-weight:bold;cursor:pointer;
+ background:#087fae;color:white;font-weight:bold;
+ cursor:pointer;
 }
 .mic{width:100%;margin-top:10px;background:#174c70}
 button:disabled{opacity:.5}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <h1>J.A.R.V.I.S</h1>
+
 <div class="status" id="status">● JARVIS AI ONLINE</div>
+
 <div class="circle" id="face">🤖</div>
+
 <div class="chat" id="chat">
-<div class="msg ai">Hello Sir! 👋 Main JARVIS hoon. Aaj main aapki kya madad kar sakta hoon? ❤️</div>
+<div class="msg ai">
+Hello Sir! 👋 Main JARVIS hoon. Aaj main aapki kya madad kar sakta hoon? ❤️
 </div>
+</div>
+
 <div class="controls">
 <input id="message" placeholder="Message JARVIS...">
 <button id="sendBtn" onclick="send()">SEND</button>
 </div>
+
 <button class="mic" onclick="listen()">🎤 SPEAK TO JARVIS</button>
+
 </div>
 
 <script>
@@ -76,14 +91,26 @@ function add(text,type){
  chat.scrollTop=chat.scrollHeight;
 }
 
+// Emojis screen par rahenge, voice mein nahi bolenge.
 function speak(text){
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang="en-US";
-  u.rate=0.95;
-  speechSynthesis.speak(u);
- }
+ if(!("speechSynthesis" in window))return;
+
+ const cleanText=text
+  .replace(/\p{Extended_Pictographic}/gu,"")
+  .replace(/[*#_~`]/g,"")
+  .replace(/\s+/g," ")
+  .trim();
+
+ if(!cleanText)return;
+
+ speechSynthesis.cancel();
+
+ const u=new SpeechSynthesisUtterance(cleanText);
+ u.lang="en-US";
+ u.rate=0.95;
+ u.pitch=1;
+
+ speechSynthesis.speak(u);
 }
 
 async function send(){
@@ -92,6 +119,7 @@ async function send(){
 
  add(text,"user");
  input.value="";
+
  sendBtn.disabled=true;
  face.textContent="🧠";
  statusText.textContent="● JARVIS IS THINKING...";
@@ -116,6 +144,7 @@ async function send(){
   if(!reply)throw new Error("Empty AI response");
 
   messages.push({role:"assistant",content:reply});
+
   add(reply,"ai");
   speak(reply);
 
@@ -123,10 +152,13 @@ async function send(){
   statusText.textContent="● JARVIS AI ONLINE";
 
  }catch(error){
+  messages.pop();
+
   add("Sorry Sir! Connection error: "+error.message,"ai");
+
   face.textContent="⚠️";
   statusText.textContent="● CONNECTION ERROR";
-  messages.pop();
+
  }finally{
   sendBtn.disabled=false;
  }
@@ -134,19 +166,39 @@ async function send(){
 
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
  if(!SR){
   alert("Voice recognition ke liye Chrome use karein.");
   return;
  }
+
  const r=new SR();
+
  r.lang="en-US";
- r.onstart=()=>face.textContent="🎤";
+ r.interimResults=false;
+
+ r.onstart=()=>{
+  face.textContent="🎤";
+  statusText.textContent="● LISTENING...";
+ };
+
  r.onresult=e=>{
   input.value=e.results[0][0].transcript;
   send();
  };
- r.onerror=()=>alert("Microphone permission check karein.");
- r.onend=()=>{if(!sendBtn.disabled)face.textContent="🤖"};
+
+ r.onerror=()=>{
+  alert("Microphone permission check karein.");
+  face.textContent="🤖";
+ };
+
+ r.onend=()=>{
+  if(!sendBtn.disabled){
+   face.textContent="🤖";
+   statusText.textContent="● JARVIS AI ONLINE";
+  }
+ };
+
  r.start();
 }
 
@@ -154,5 +206,6 @@ input.addEventListener("keydown",e=>{
  if(e.key==="Enter")send();
 });
 </script>
+
 </body>
 </html>
