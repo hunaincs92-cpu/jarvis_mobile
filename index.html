@@ -4,226 +4,265 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS AI</title>
+<title>WONDA AI</title>
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;background:#07111e;color:#eaf6ff;
-  font-family:Arial,sans-serif;min-height:100vh;
-  display:flex;justify-content:center;
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#f5f0ff,#edf7ff,#fff5fb);
+ color:#39334c;min-height:100vh;
 }
-.app{width:100%;max-width:600px;padding:22px;display:flex;flex-direction:column;min-height:100vh}
-h1{text-align:center;letter-spacing:5px;color:#36d9ff}
-.status{text-align:center;color:#75a9bd;font-size:13px}
-.face{
-  width:115px;height:115px;border:2px solid #28d9ff;
-  border-radius:50%;margin:22px auto;
-  box-shadow:0 0 28px #008bbd;
-  display:flex;align-items:center;justify-content:center;
-  font-size:45px;
+.app{max-width:950px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:48px;height:48px;border-radius:18px;
+ background:linear-gradient(135deg,#b9a1ff,#8dd9ed);
+ display:grid;place-items:center;color:white;font-size:25px;
+ box-shadow:0 8px 25px #b9a1ff66;
 }
-#chat{
-  flex:1;min-height:250px;max-height:48vh;overflow-y:auto;
-  padding:12px;background:#0c1c2d;border-radius:15px;
+h1{font-size:25px;margin:0;letter-spacing:3px}
+.sub{font-size:12px;color:#9189a7;margin-top:5px}
+.status{font-size:12px;color:#7c70a1}
+.status:before{content:"● ";color:#6ac9a5}
+.weather{
+ margin-top:28px;padding:20px;border-radius:25px;
+ background:#ffffffb8;border:1px solid #ffffff;
+ box-shadow:0 10px 35px #b6a7d522;
 }
-.msg{padding:12px;margin:9px 0;border-radius:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{background:#12415a;margin-left:35px}
-.ai{background:#172c40;margin-right:25px}
-.controls{display:flex;gap:8px;margin-top:14px}
-input{
-  min-width:0;flex:1;padding:14px;border-radius:12px;
-  border:1px solid #28617a;background:#10263a;color:white;font-size:16px
+.weatherTop{display:flex;justify-content:space-between;align-items:center}
+.weather h3{margin:0;font-size:15px}
+.temp{font-size:38px;font-weight:600;margin:15px 0 5px}
+.muted{color:#938ca5;font-size:13px}
+.searchbar{display:flex;gap:8px;margin-top:18px}
+input,button{
+ border:0;outline:0;font-size:14px;border-radius:14px;padding:13px;
 }
-button{
-  border:0;border-radius:12px;padding:13px 16px;
-  background:#08bde9;color:#00131d;font-weight:bold;cursor:pointer
+input{background:#f4f0fb;flex:1;min-width:0;color:#39334c}
+button{cursor:pointer;background:#a993e9;color:white}
+button:hover{filter:brightness(.97)}
+.tools{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.tools button{background:#fff;color:#7868a4;border:1px solid #eee8fb}
+.chat{
+ margin-top:25px;background:#ffffffa8;border:1px solid white;
+ border-radius:25px;padding:18px;min-height:350px;
+ box-shadow:0 10px 35px #b6a7d522;
 }
-#mic{width:100%;margin-top:10px;background:#163d56;color:white}
-button:disabled{opacity:.5}
-.small{text-align:center;color:#7796a8;font-size:12px;margin-top:12px}
+.chatTitle{font-size:14px;color:#8b7bb5;margin-bottom:15px}
+.messages{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.msg{padding:13px 16px;border-radius:18px;max-width:85%;
+ line-height:1.5;font-size:14px;white-space:pre-wrap}
+.user{align-self:flex-end;background:#e9e0ff}
+.bot{align-self:flex-start;background:#e7f5fa}
+.composer{display:flex;gap:8px;margin-top:15px}
+.composer input{border-radius:18px}
+.send{width:52px;font-size:20px}
+.bottom{text-align:center;color:#aaa2b8;font-size:11px;margin:20px}
+@media(max-width:600px){
+ .app{padding:14px}.chat{padding:13px}
+ .messages{height:45vh}.weather{padding:16px}
+}
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>J.A.R.V.I.S</h1>
-  <div class="status" id="status">ONLINE • ELEVENLABS VOICE</div>
-  <div class="face">🤖</div>
-
-  <div id="chat">
-    <div class="msg ai">Hello boss! Main JARVIS hoon. Bataiye, aaj kya karna hai? 😎</div>
+<header>
+ <div class="brand">
+  <div class="logo">✦</div>
+  <div>
+   <h1>WONDA</h1>
+   <div class="sub">YOUR PEACEFUL AI COMPANION</div>
   </div>
+ </div>
+ <div class="status" id="status">ONLINE</div>
+</header>
 
-  <div class="controls">
-    <input id="message" placeholder="Message JARVIS..." autocomplete="off">
-    <button id="sendBtn" onclick="send()">SEND</button>
-  </div>
-  <button id="mic" onclick="listen()">🎙 SPEAK TO JARVIS</button>
-  <div class="small">Powered by Groq + ElevenLabs</div>
+<section class="weather">
+ <div class="weatherTop">
+  <h3>☁ LIVE WEATHER</h3>
+  <span class="muted" id="place">Your location</span>
+ </div>
+ <div class="temp" id="temp">--°C</div>
+ <div class="muted" id="condition">Checking weather...</div>
+ <div class="searchbar">
+  <input id="city" placeholder="Enter city e.g. Karachi">
+  <button onclick="getWeather()">Search</button>
+ </div>
+</section>
+
+<div class="tools">
+ <button onclick="startListening()">🎙 Talk to Wonda</button>
+ <button onclick="googleSearch()">🌐 Google Search</button>
+ <button onclick="getWeather()">🌤 Refresh Weather</button>
+</div>
+
+<section class="chat">
+ <div class="chatTitle">✦ CHAT WITH WONDA</div>
+ <div class="messages" id="messages">
+  <div class="msg bot">Hello! I'm Wonda. 💜
+I'm here to help you. What would you like to know?</div>
+ </div>
+ <div class="composer">
+  <input id="message" placeholder="Message Wonda..." 
+   onkeydown="if(event.key==='Enter')sendMessage()">
+  <button class="send" onclick="sendMessage()">➤</button>
+ </div>
+</section>
+<div class="bottom">WONDA AI • MADE WITH CARE</div>
 </div>
 
 <script>
-const API_URL = "https://silent-night-a7f4.hunaincs92.workers.dev/";
+const API_URL="https://silent-night-a7f4.hunaincs92.workers.dev/";
+let messages=[
+ {role:"system",content:
+ "You are WONDA, a peaceful, intelligent and friendly female AI assistant. Speak naturally in Roman Urdu or English according to the user. Be gentle, warm, calm, helpful and clear. Use emojis naturally. Never claim to know live information unless it is provided to you."}
+];
 
-let messages = [];
-let currentAudio = null;
-
-const chat = document.getElementById("chat");
-const input = document.getElementById("message");
-const statusText = document.getElementById("status");
-const sendBtn = document.getElementById("sendBtn");
-
-function addMessage(text, type) {
-  const div = document.createElement("div");
-  div.className = "msg " + type;
-  div.textContent = text;
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
+function addMessage(text,type){
+ const box=document.getElementById("messages");
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+ return div;
 }
 
-function cleanForSpeech(text) {
-  return text
-    .replace(/https?:\/\/\S+/gi, "")
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/`([^`]*)`/g, "$1")
-    .replace(/[*_~#>|]/g, "")
-    .replace(/\p{Extended_Pictographic}/gu, "")
-    .replace(/\p{Emoji_Component}/gu, "")
-    .replace(/[^\p{L}\p{N}\s.,!?;:'"-]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+async function sendMessage(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+ input.value="";
+ addMessage(text,"user");
+ messages.push({role:"user",content:text});
+ const loading=addMessage("Wonda is thinking...","bot");
+ document.getElementById("status").textContent="THINKING";
+ try{
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:messages.slice(-20)})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"AI request failed");
+  const answer=data.choices?.[0]?.message?.content;
+  if(!answer)throw new Error("No response received");
+  loading.textContent=answer;
+  messages.push({role:"assistant",content:answer});
+  speak(answer);
+  document.getElementById("status").textContent="ONLINE";
+ }catch(error){
+  loading.textContent="Sorry, connection issue: "+error.message;
+  document.getElementById("status").textContent="CONNECTION ERROR";
+ }
 }
 
-async function speak(text) {
-  const cleanText = cleanForSpeech(text);
-  if (!cleanText) return;
-
-  try {
-    statusText.textContent = "JARVIS IS SPEAKING...";
-
-    if (currentAudio) {
-      currentAudio.pause();
-      URL.revokeObjectURL(currentAudio.src);
-      currentAudio = null;
-    }
-
-    const response = await fetch(API_URL + "tts", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({text: cleanText})
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(error);
-    }
-
-    const audioBlob = await response.blob();
-    const audioURL = URL.createObjectURL(audioBlob);
-
-    currentAudio = new Audio(audioURL);
-
-    currentAudio.onended = () => {
-      URL.revokeObjectURL(audioURL);
-      currentAudio = null;
-      statusText.textContent = "ONLINE • READY";
-    };
-
-    currentAudio.onerror = () => {
-      URL.revokeObjectURL(audioURL);
-      currentAudio = null;
-      statusText.textContent = "AUDIO ERROR";
-    };
-
-    await currentAudio.play();
-
-  } catch (error) {
-    console.error("Voice error:", error);
-    statusText.textContent = "VOICE ERROR • CHECK CONNECTION";
-    addMessage("Voice error: " + error.message, "ai");
+async function speak(text){
+ const clean=text.replace(/[*#_`]/g,"").replace(/https?:\/\/\S+/g,"");
+ try{
+  const response=await fetch(API_URL+"tts",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({text:clean})
+  });
+  if(!response.ok){
+   const err=await response.text();
+   throw new Error(err);
   }
+  const blob=await response.blob();
+  const audio=new Audio(URL.createObjectURL(blob));
+  await audio.play();
+  audio.onended=()=>URL.revokeObjectURL(audio.src);
+ }catch(error){
+  console.error("Wonda voice:",error);
+ }
 }
 
-async function send() {
-  const text = input.value.trim();
-  if (!text) return;
-
-  input.value = "";
-  addMessage(text, "user");
-
-  messages.push({role:"user", content:text});
-  sendBtn.disabled = true;
-  statusText.textContent = "JARVIS IS THINKING...";
-
-  try {
-    const response = await fetch(API_URL, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages:messages.slice(-20)})
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Chat request failed");
-    }
-
-    const reply = data.choices?.[0]?.message?.content;
-
-    if (!reply) throw new Error("Empty AI response");
-
-    messages.push({role:"assistant", content:reply});
-    addMessage(reply, "ai");
-
-    await speak(reply);
-
-    if (!currentAudio) statusText.textContent = "ONLINE • READY";
-
-  } catch (error) {
-    console.error(error);
-    addMessage("Boss, connection mein problem hai: " + error.message, "ai");
-    statusText.textContent = "CONNECTION ERROR";
-  } finally {
-    sendBtn.disabled = false;
-  }
+function googleSearch(){
+ const q=prompt("What should Wonda search on Google?");
+ if(q?.trim()){
+  window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank");
+ }
 }
 
-function listen() {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+const weatherCodes={
+ 0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",
+ 45:"Foggy",48:"Foggy",51:"Light drizzle",53:"Drizzle",
+ 55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",
+ 71:"Light snow",73:"Snow",75:"Heavy snow",
+ 80:"Rain showers",81:"Rain showers",82:"Heavy showers",
+ 95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"
+};
 
-  if (!SpeechRecognition) {
-    alert("Voice input is not supported in this browser.");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = "en-US";
-  recognition.interimResults = false;
-  recognition.continuous = false;
-
-  statusText.textContent = "LISTENING...";
-
-  recognition.onresult = (event) => {
-    input.value = event.results[0][0].transcript;
-    send();
-  };
-
-  recognition.onerror = () => {
-    statusText.textContent = "MIC ERROR";
-  };
-
-  recognition.onend = () => {
-    if (statusText.textContent === "LISTENING...") {
-      statusText.textContent = "ONLINE • READY";
-    }
-  };
-
-  recognition.start();
+async function getWeather(){
+ const city=document.getElementById("city").value.trim();
+ if(!city){
+  if(navigator.geolocation){
+   navigator.geolocation.getCurrentPosition(
+    p=>loadWeather(p.coords.latitude,p.coords.longitude,"Your location"),
+    ()=>loadCity("Karachi")
+   );
+  }else loadCity("Karachi");
+ }else loadCity(city);
 }
 
-input.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") send();
-});
+async function loadCity(city){
+ try{
+  document.getElementById("condition").textContent="Finding city...";
+  const geo=await fetch(
+   "https://geocoding-api.open-meteo.com/v1/search?name="+
+   encodeURIComponent(city)+"&count=1&language=en&format=json"
+  );
+  const gd=await geo.json();
+  if(!gd.results?.length)throw new Error("City not found");
+  const p=gd.results[0];
+  loadWeather(p.latitude,p.longitude,p.name+", "+(p.country||""));
+ }catch(e){
+  document.getElementById("condition").textContent=e.message;
+ }
+}
+
+async function loadWeather(lat,lon,name){
+ try{
+  document.getElementById("condition").textContent="Loading live weather...";
+  const r=await fetch(
+   `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`
+  );
+  const d=await r.json();
+  const w=d.current;
+  if(!w)throw new Error("Weather unavailable");
+  document.getElementById("place").textContent=name;
+  document.getElementById("temp").textContent=Math.round(w.temperature_2m)+"°C";
+  document.getElementById("condition").textContent=
+   (weatherCodes[w.weather_code]||"Current conditions")+
+   " • Feels like "+Math.round(w.apparent_temperature)+"°C"+
+   " • Humidity "+w.relative_humidity_2m+"%"+
+   " • Wind "+w.wind_speed_10m+" km/h";
+ }catch(e){
+  document.getElementById("condition").textContent="Weather unavailable: "+e.message;
+ }
+}
+
+function startListening(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){
+  alert("Voice input is not supported in this browser.");
+  return;
+ }
+ const rec=new Speech();
+ rec.lang="en-US";
+ rec.interimResults=false;
+ rec.onstart=()=>document.getElementById("status").textContent="LISTENING";
+ rec.onresult=e=>{
+  document.getElementById("message").value=e.results[0][0].transcript;
+  sendMessage();
+ };
+ rec.onerror=()=>document.getElementById("status").textContent="ONLINE";
+ rec.onend=()=>document.getElementById("status").textContent="ONLINE";
+ rec.start();
+}
+
+getWeather();
 </script>
 </body>
 </html>
