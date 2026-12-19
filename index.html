@@ -1,85 +1,168 @@
 
-/* WONDA DARK MODE - SAFE VERSION */
+/* =================================
+   WONDA COMPLETE DARK MODE
+================================= */
 
 (function () {
-  const style = document.createElement("style");
 
-  style.textContent = `
+  const css = document.createElement("style");
+
+  css.textContent = `
+
+    /* MAIN PAGE */
     body.dark-mode {
-      background: #111827 !important;
-      color: #f9fafb !important;
+      background: #0b1020 !important;
+      color: #f1f5f9 !important;
+      transition: background .3s, color .3s;
     }
 
-    body.dark-mode .msg {
-      background: #263449;
-      color: white;
-    }
-
-    body.dark-mode input,
-    body.dark-mode textarea {
-      background: #1f2937 !important;
-      color: white !important;
-    }
-
-    body.dark-mode button {
-      color: white;
-    }
-
+    /* ALL MAIN SECTIONS */
+    body.dark-mode header,
+    body.dark-mode main,
+    body.dark-mode section,
+    body.dark-mode .container,
     body.dark-mode .card,
     body.dark-mode .weather,
-    body.dark-mode .chat-container {
-      background: #1f2937 !important;
+    body.dark-mode .weather-card,
+    body.dark-mode .chat-container,
+    body.dark-mode .chat-box,
+    body.dark-mode #messages {
+      background: #151d30 !important;
+      color: #f1f5f9 !important;
+      border-color: #293650 !important;
+    }
+
+    /* CHAT MESSAGES */
+    body.dark-mode .msg {
+      background: #26344e !important;
+      color: #ffffff !important;
+      border-color: #35445f !important;
+    }
+
+    body.dark-mode .msg.user {
+      background: #6246b5 !important;
       color: white !important;
     }
 
+    body.dark-mode .msg.bot {
+      background: #26344e !important;
+      color: white !important;
+    }
+
+    /* INPUTS */
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select {
+      background: #101a2c !important;
+      color: white !important;
+      border: 1px solid #3a4a68 !important;
+    }
+
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder {
+      color: #9ba9c0 !important;
+    }
+
+    /* BUTTONS */
+    body.dark-mode button {
+      background: #6246b5;
+      color: white;
+      border-color: #7862c7;
+    }
+
+    body.dark-mode button:hover {
+      background: #765bd0;
+    }
+
+    /* TEXT */
+    body.dark-mode h1,
+    body.dark-mode h2,
+    body.dark-mode h3,
+    body.dark-mode p,
+    body.dark-mode label,
+    body.dark-mode span {
+      color: #f1f5f9;
+    }
+
+    /* LINKS */
+    body.dark-mode a {
+      color: #a5b4fc;
+    }
+
+    /* DIVIDERS */
+    body.dark-mode hr {
+      border-color: #34415a;
+    }
+
+    /* THEME BUTTON */
     #wondaThemeButton {
       position: fixed;
       top: 15px;
       right: 15px;
-      z-index: 99999;
-      padding: 11px 16px;
+      z-index: 999999;
+      padding: 11px 17px;
       border: none;
       border-radius: 25px;
-      background: #8064d9;
+      background: #7054c5;
       color: white;
-      cursor: pointer;
       font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 15px #0004;
     }
+
   `;
 
-  document.head.appendChild(style);
+  document.head.appendChild(css);
 
-  function setupDarkMode() {
+  function setupWondaTheme() {
+
     if (document.getElementById("wondaThemeButton")) return;
 
     const button = document.createElement("button");
     button.id = "wondaThemeButton";
 
-    function updateTheme() {
-      const dark = document.body.classList.contains("dark-mode");
-      button.textContent = dark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    function applyTheme(dark) {
+
+      document.body.classList.toggle("dark-mode", dark);
+
+      localStorage.setItem(
+        "wonda-dark-mode",
+        dark ? "on" : "off"
+      );
+
+      button.textContent = dark
+        ? "☀️ Light Mode"
+        : "🌙 Dark Mode";
     }
 
-    if (localStorage.getItem("wonda-dark-mode") === "on") {
-      document.body.classList.add("dark-mode");
-    }
+    const savedTheme =
+      localStorage.getItem("wonda-dark-mode") === "on";
+
+    applyTheme(savedTheme);
 
     button.addEventListener("click", function () {
-      document.body.classList.toggle("dark-mode");
 
-      const dark = document.body.classList.contains("dark-mode");
-      localStorage.setItem("wonda-dark-mode", dark ? "on" : "off");
+      const currentlyDark =
+        document.body.classList.contains("dark-mode");
 
-      updateTheme();
+      applyTheme(!currentlyDark);
+
     });
 
     document.body.appendChild(button);
-    updateTheme();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", setupDarkMode);
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      setupWondaTheme
+    );
+
   } else {
-    setupDarkMode();
+
+    setupWondaTheme();
+
   }
+
 })();
