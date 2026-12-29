@@ -1,263 +1,472 @@
-const ALLOWED_ORIGIN = "https://hunaincs92-cpu.github.io";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WONDA AI</title>
+<style>
+:root {
+  --bg:#f5f2ff; --panel:#fff; --text:#28243a; --muted:#77718b;
+  --accent:#8065df; --border:#e8e2f5; --bubble:#eee9ff;
+}
+body.dark {
+  --bg:#11101a; --panel:#1c1a29; --text:#f5f1ff; --muted:#aaa3bd;
+  --accent:#a58cff; --border:#343044; --bubble:#302943;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Arial, sans-serif; height:100vh; overflow:hidden;
+}
+.app { display:flex; height:100vh; max-width:1200px; margin:auto; }
+.sidebar {
+  width:250px; background:var(--panel); border-right:1px solid var(--border);
+  padding:18px; display:flex; flex-direction:column; gap:12px;
+}
+.brand { font-size:25px; font-weight:bold; color:var(--accent); padding:8px 4px; }
+button {
+  border:0; border-radius:12px; padding:12px 15px; cursor:pointer;
+  background:var(--accent); color:white; font-size:14px;
+}
+button.secondary { background:var(--bubble); color:var(--text); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.history { overflow:auto; display:flex; flex-direction:column; gap:7px; }
+.history button { text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.main { flex:1; min-width:0; display:flex; flex-direction:column; }
+.topbar {
+  padding:15px 20px; border-bottom:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+  background:var(--panel);
+}
+.subtitle { color:var(--muted); font-size:12px; margin-top:4px; }
+.messages {
+  flex:1; overflow:auto; padding:22px; display:flex;
+  flex-direction:column; gap:16px;
+}
+.message {
+  max-width:85%; padding:13px 16px; border-radius:17px;
+  line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.user { align-self:flex-end; background:var(--accent); color:white; }
+.bot { align-self:flex-start; background:var(--bubble); }
+.composer-area { padding:14px 18px 18px; background:var(--panel); border-top:1px solid var(--border); }
+.usage { font-size:12px; color:var(--muted); margin-bottom:10px; }
+.media-preview { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:10px; }
+.preview {
+  position:relative; width:90px; height:85px; border-radius:10px;
+  overflow:hidden; background:var(--bubble);
+}
+.preview img,.preview video { width:100%; height:100%; object-fit:cover; }
+.preview button {
+  position:absolute; top:3px; right:3px; padding:3px 7px;
+  border-radius:50%; background:#d94b62;
+}
+.composer { display:flex; align-items:flex-end; gap:8px; }
+textarea {
+  flex:1; resize:none; min-height:48px; max-height:130px;
+  border:1px solid var(--border); border-radius:14px; padding:14px;
+  font:inherit; background:var(--bg); color:var(--text); outline:none;
+}
+.file-label {
+  display:inline-flex; align-items:center; justify-content:center;
+  background:var(--bubble); color:var(--text); border-radius:12px;
+  padding:13px; cursor:pointer; min-width:45px;
+}
+input[type=file] { display:none; }
+.small { font-size:11px; color:var(--muted); margin-top:8px; }
+#status { color:var(--muted); font-size:12px; }
+@media(max-width:650px) {
+  .sidebar { width:65px; padding:10px 6px; }
+  .brand { font-size:19px; text-align:center; }
+  .sidebar .side-text { display:none; }
+  .sidebar button { padding:12px 5px; font-size:12px; }
+  .history button { font-size:0; height:35px; }
+  .history button::first-letter { font-size:14px; }
+  .messages { padding:14px; }
+  .message { max-width:92%; }
+  .composer-area { padding:10px; }
+  .topbar { padding:12px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">✦ <span class="side-text">WONDA</span></div>
+    <button onclick="newChat()">＋ <span class="side-text">New Chat</span></button>
+    <div class="side-text" style="font-size:12px;color:var(--muted)">CHAT HISTORY</div>
+    <div class="history" id="history"></div>
+  </aside>
 
-const PHOTO_LIMIT = 8;
-const VIDEO_LIMIT = 7;
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <strong>WONDA AI</strong>
+        <div class="subtitle">YOUR PEACEFUL AI COMPANION</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="status">ONLINE</span>
+        <button class="secondary" onclick="toggleTheme()" title="Change theme">◐</button>
+      </div>
+    </header>
 
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      ...corsHeaders,
-      "Content-Type": "application/json",
-    },
+    <section class="messages" id="messages"></section>
+
+    <section class="composer-area">
+      <div class="usage" id="usage">Checking daily upload limits...</div>
+      <div class="media-preview" id="mediaPreview"></div>
+      <div class="composer">
+        <label class="file-label" title="Add photos or videos">
+          ＋
+          <input id="mediaInput" type="file" accept="image/*,video/mp4,video/webm" multiple>
+        </label>
+        <textarea id="messageInput" placeholder="Message Wonda..." rows="1"></textarea>
+        <button id="sendButton" onclick="sendMessage()">Send</button>
+      </div>
+      <div class="small">Photos: max 8/day · Videos: max 7/day · Resets at midnight Pakistan time.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const API_URL = "https://silent-night-a7f4.hunaincs92.workers.dev/";
+const HISTORY_KEY = "wonda-history-v3";
+const THEME_KEY = "wonda-theme";
+const DEVICE_KEY = "wonda-device-id";
+
+let chats = [];
+let activeChatId = null;
+let selectedPhotos = [];
+let selectedVideos = [];
+let usage = { photos:0, videos:0, photoLimit:8, videoLimit:7 };
+
+function makeId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+}
+
+let deviceId = localStorage.getItem(DEVICE_KEY);
+if (!deviceId) {
+  deviceId = makeId() + makeId();
+  localStorage.setItem(DEVICE_KEY, deviceId);
+}
+
+function loadChats() {
+  try { chats = JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+  catch { chats = []; }
+  if (!chats.length) newChat();
+  else {
+    activeChatId = chats[0].id;
+    renderHistory();
+    openChat(activeChatId);
+  }
+}
+
+function saveChats() {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(chats));
+  renderHistory();
+}
+
+function newChat() {
+  const chat = {
+    id: makeId(),
+    title: "New conversation",
+    messages: [{
+      role:"assistant",
+      content:"Hello! I'm Wonda. 💜 I'm here to help you. What would you like to talk about?"
+    }]
+  };
+  chats.unshift(chat);
+  activeChatId = chat.id;
+  saveChats();
+  renderMessages();
+}
+
+function currentChat() {
+  return chats.find(c => c.id === activeChatId);
+}
+
+function openChat(id) {
+  activeChatId = id;
+  renderHistory();
+  renderMessages();
+}
+
+function deleteChat(id, event) {
+  if (event) event.stopPropagation();
+  chats = chats.filter(c => c.id !== id);
+  if (!chats.length) {
+    newChat();
+    return;
+  }
+  if (activeChatId === id) activeChatId = chats[0].id;
+  saveChats();
+  renderMessages();
+}
+
+function renderHistory() {
+  const el = document.getElementById("history");
+  el.innerHTML = "";
+  chats.forEach(chat => {
+    const btn = document.createElement("button");
+    btn.className = "secondary";
+    btn.textContent = "💬 " + chat.title;
+    btn.onclick = () => openChat(chat.id);
+    el.appendChild(btn);
   });
 }
 
-function pakistanDate() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Karachi",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
+function renderMessages() {
+  const el = document.getElementById("messages");
+  el.innerHTML = "";
+  const chat = currentChat();
+  if (!chat) return;
 
-  const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
-  return `${p.year}-${p.month}-${p.day}`;
+  chat.messages.forEach(msg => {
+    const div = document.createElement("div");
+    div.className = "message " + (msg.role === "user" ? "user" : "bot");
+    div.textContent = typeof msg.content === "string"
+      ? msg.content
+      : "[Message with attachment]";
+    el.appendChild(div);
+  });
+  el.scrollTop = el.scrollHeight;
 }
 
-function countImages(messages) {
-  let count = 0;
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem(THEME_KEY,
+    document.body.classList.contains("dark") ? "dark" : "light");
+}
 
-  for (const message of messages || []) {
-    if (!Array.isArray(message.content)) continue;
+function updateUsageDisplay() {
+  document.getElementById("usage").textContent =
+    `📷 Photos: ${usage.photos}/${usage.photoLimit}   ·   🎥 Videos: ${usage.videos}/${usage.videoLimit}`;
+}
 
-    for (const part of message.content) {
-      if (part.type === "image_url") count++;
-    }
+async function refreshUsage() {
+  try {
+    const res = await fetch(API_URL + "usage", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({deviceId})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Usage check failed");
+    usage = data;
+    updateUsageDisplay();
+  } catch (err) {
+    document.getElementById("usage").textContent =
+      "Upload counter unavailable: " + err.message;
+  }
+}
+
+function fileToDataURL(file) {
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function compressImage(file) {
+  if (file.size > 12 * 1024 * 1024) {
+    throw new Error(file.name + " is over 12 MB.");
   }
 
-  return count;
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+
+  return canvas.toDataURL("image/jpeg", 0.75);
 }
 
-async function getUsage(env, deviceId) {
-  const key = `usage:${deviceId}:${pakistanDate()}`;
-  const saved = await env.DAILY_LIMITS.get(key, "json");
+document.getElementById("mediaInput").addEventListener("change", async event => {
+  const files = Array.from(event.target.files || []);
+  event.target.value = "";
 
-  return {
-    photos: saved?.photos || 0,
-    videos: saved?.videos || 0,
-  };
+  for (const file of files) {
+    if (file.type.startsWith("image/")) {
+      if (usage.photos + selectedPhotos.length >= usage.photoLimit) {
+        alert("Daily photo limit reached.");
+        continue;
+      }
+      if (selectedPhotos.length >= 5) {
+        alert("You can attach up to 5 photos in one message.");
+        break;
+      }
+      selectedPhotos.push(file);
+    } else if (file.type === "video/mp4" || file.type === "video/webm") {
+      if (usage.videos + selectedVideos.length >= usage.videoLimit) {
+        alert("Daily video selection limit reached.");
+        continue;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        alert(file.name + " is over 25 MB.");
+        continue;
+      }
+      selectedVideos.push(file);
+    } else {
+      alert("Please choose an image, MP4 or WebM video.");
+    }
+  }
+  renderMediaPreview();
+});
+
+function renderMediaPreview() {
+  const el = document.getElementById("mediaPreview");
+  el.innerHTML = "";
+
+  selectedPhotos.forEach((file,index) => {
+    const box = document.createElement("div");
+    box.className = "preview";
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.onclick = () => {
+      selectedPhotos.splice(index,1);
+      renderMediaPreview();
+    };
+    box.append(img,remove);
+    el.appendChild(box);
+  });
+
+  selectedVideos.forEach((file,index) => {
+    const box = document.createElement("div");
+    box.className = "preview";
+    const video = document.createElement("video");
+    video.src = URL.createObjectURL(file);
+    video.muted = true;
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.onclick = () => {
+      selectedVideos.splice(index,1);
+      renderMediaPreview();
+    };
+    box.append(video,remove);
+    el.appendChild(box);
+  });
 }
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
+async function sendMessage() {
+  const input = document.getElementById("messageInput");
+  const sendButton = document.getElementById("sendButton");
+  const text = input.value.trim();
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: corsHeaders,
-      });
-    }
+  if (!text && !selectedPhotos.length && !selectedVideos.length) return;
 
-    if (request.headers.get("Origin") !== ALLOWED_ORIGIN) {
-      return json({ error: "Invalid origin" }, 403);
-    }
+  if (usage.photos + selectedPhotos.length > usage.photoLimit) {
+    alert("Daily photo limit reached.");
+    return;
+  }
+  if (usage.videos + selectedVideos.length > usage.videoLimit) {
+    alert("Daily video selection limit reached.");
+    return;
+  }
 
-    if (request.method !== "POST") {
-      return json({ error: "Use POST method" }, 405);
-    }
+  const photoFiles = [...selectedPhotos];
+  const videoFiles = [...selectedVideos];
+  selectedPhotos = [];
+  selectedVideos = [];
+  renderMediaPreview();
 
-    // FISH AUDIO TTS
-    if (url.pathname === "/tts") {
-      try {
-        if (!env.FISH_API_KEY) {
-          return json({ error: "Fish Audio API key missing" }, 500);
-        }
+  let userContent = text || "Please look at the attached photo.";
+  if (videoFiles.length) {
+    userContent += `\n\nI selected ${videoFiles.length} video(s), but their contents have not been uploaded or analyzed.`;
+  }
 
-        const body = await request.json();
+  const chat = currentChat();
+  chat.messages.push({role:"user",content:userContent});
 
-        if (!body.text) {
-          return json({ error: "Text is missing" }, 400);
-        }
+  if (chat.title === "New conversation") {
+    chat.title = (text || "Media upload").slice(0,30);
+  }
 
-        const response = await fetch("https://api.fish.audio/v1/tts", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${env.FISH_API_KEY}`,
-            "Content-Type": "application/json",
-            "model": "s3-pro-free",
-          },
-          body: JSON.stringify({
-            text: body.text,
-            format: "mp3",
-          }),
+  input.value = "";
+  saveChats();
+  renderMessages();
+
+  sendButton.disabled = true;
+  document.getElementById("status").textContent = "THINKING...";
+
+  try {
+    let content = userContent;
+
+    if (photoFiles.length) {
+      content = [{type:"text",text:userContent}];
+      for (const file of photoFiles) {
+        const dataUrl = await compressImage(file);
+        content.push({
+          type:"image_url",
+          image_url:{url:dataUrl}
         });
-
-        if (!response.ok) {
-          return json({
-            error: "Fish Audio API error",
-            details: await response.text(),
-          }, response.status);
-        }
-
-        return new Response(response.body, {
-          status: 200,
-          headers: {
-            ...corsHeaders,
-            "Content-Type": "audio/mpeg",
-            "Cache-Control": "no-store",
-          },
-        });
-      } catch (error) {
-        return json({ error: error.message }, 500);
       }
     }
 
-    // DAILY USAGE
-    if (url.pathname === "/usage") {
-      try {
-        if (!env.DAILY_LIMITS) {
-          return json({ error: "DAILY_LIMITS KV binding is missing" }, 500);
-        }
-
-        const body = await request.json();
-        const deviceId = body.deviceId;
-
-        if (typeof deviceId !== "string" ||
-            !/^[a-zA-Z0-9-]{8,80}$/.test(deviceId)) {
-          return json({ error: "Invalid device ID" }, 400);
-        }
-
-        const usage = await getUsage(env, deviceId);
-
-        return json({
-          ...usage,
-          photoLimit: PHOTO_LIMIT,
-          videoLimit: VIDEO_LIMIT,
-          date: pakistanDate(),
-        });
-      } catch (error) {
-        return json({ error: error.message }, 500);
+    const apiMessages = chat.messages.slice(-20).map((msg,index,arr) => {
+      if (msg.role === "user" && index === arr.length - 1) {
+        return {role:"user",content};
       }
+      return {role:msg.role === "assistant" ? "assistant" : "user",content:msg.content};
+    });
+
+    const response = await fetch(API_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        deviceId,
+        messages:apiMessages,
+        uploads:{
+          photos:photoFiles.length,
+          videos:videoFiles.length
+        }
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Request failed.");
+
+    chat.messages.push({role:"assistant",content:data.reply});
+    if (data.usage) {
+      usage = data.usage;
+      updateUsageDisplay();
+    } else {
+      await refreshUsage();
     }
+  } catch (error) {
+    chat.messages.push({
+      role:"assistant",
+      content:"Sorry, something went wrong: " + error.message
+    });
+    await refreshUsage();
+  }
 
-    // AI CHAT
-    try {
-      if (!env.GROQ_API_KEY) {
-        return json({ error: "Groq API key missing" }, 500);
-      }
+  saveChats();
+  renderMessages();
+  sendButton.disabled = false;
+  document.getElementById("status").textContent = "ONLINE";
+}
 
-      if (!env.DAILY_LIMITS) {
-        return json({ error: "DAILY_LIMITS KV binding is missing" }, 500);
-      }
+document.getElementById("messageInput").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
 
-      const body = await request.json();
-      const deviceId = body.deviceId;
-      const messages = body.messages;
+if (localStorage.getItem(THEME_KEY) === "dark") {
+  document.body.classList.add("dark");
+}
 
-      if (typeof deviceId !== "string" ||
-          !/^[a-zA-Z0-9-]{8,80}$/.test(deviceId)) {
-        return json({ error: "Invalid device ID" }, 400);
-      }
-
-      if (!Array.isArray(messages) || messages.length === 0) {
-        return json({ error: "Messages are missing" }, 400);
-      }
-
-      const photos = countImages(messages);
-      const videos = Number(body.uploads?.videos || 0);
-
-      if (!Number.isInteger(videos) || videos < 0 || videos > VIDEO_LIMIT) {
-        return json({ error: "Invalid video count" }, 400);
-      }
-
-      if (photos > 5) {
-        return json({
-          error: "Maximum 5 photos can be sent in one message.",
-        }, 400);
-      }
-
-      const key = `usage:${deviceId}:${pakistanDate()}`;
-      const usage = await getUsage(env, deviceId);
-
-      if (usage.photos + photos > PHOTO_LIMIT) {
-        return json({
-          error: "Daily photo limit reached. You can send 8 photos per day.",
-          ...usage,
-          photoLimit: PHOTO_LIMIT,
-          videoLimit: VIDEO_LIMIT,
-        }, 429);
-      }
-
-      if (usage.videos + videos > VIDEO_LIMIT) {
-        return json({
-          error: "Daily video limit reached. You can attach 7 videos per day.",
-          ...usage,
-          photoLimit: PHOTO_LIMIT,
-          videoLimit: VIDEO_LIMIT,
-        }, 429);
-      }
-
-      const groqResponse = await fetch(
-        "https://api.groq.com/openai/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${env.GROQ_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "meta-llama/llama-4-scout-17b-16e-instruct",
-            messages: [
-              {
-                role: "system",
-                content:
-                  "You are WONDA, a peaceful, intelligent and friendly AI assistant. Speak naturally in Roman Urdu or English according to the user. Be gentle, warm, calm, helpful and clear. Use emojis naturally. Analyze images when they are attached. Never pretend to have watched or analyzed a video; videos are not provided to you."
-              },
-              ...messages,
-            ],
-            max_completion_tokens: 1024,
-          }),
-        }
-      );
-
-      const data = await groqResponse.json();
-
-      if (!groqResponse.ok) {
-        return json(data, groqResponse.status);
-      }
-
-      // Save daily counts after a successful AI response.
-      if (photos || videos) {
-        await env.DAILY_LIMITS.put(
-          key,
-          JSON.stringify({
-            photos: usage.photos + photos,
-            videos: usage.videos + videos,
-          }),
-          { expirationTtl: 172800 }
-        );
-      }
-
-      return json({
-        ...data,
-        usage: {
-          photos: usage.photos + photos,
-          videos: usage.videos + videos,
-          photoLimit: PHOTO_LIMIT,
-          videoLimit: VIDEO_LIMIT,
-        },
-      });
-
-    } catch (error) {
-      return json({ error: error.message }, 500);
-    }
-  },
-};
+loadChats();
+refreshUsage();
+</script>
+</body>
+</html>
