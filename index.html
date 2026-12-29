@@ -278,9 +278,26 @@ input[type=file] { display:none; }
   font-size:12px;
 }
 
-/* Instagram button hidden by default */
+/* Instagram button */
 .phone-only {
   display:none;
+}
+
+.instagram-btn {
+  width:40px;
+  height:40px;
+  padding:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);
+  color:white;
+  border-radius:12px;
+}
+
+.instagram-btn svg {
+  width:23px;
+  height:23px;
 }
 
 /* Instagram helper popup */
@@ -347,7 +364,7 @@ input[type=file] { display:none; }
 @media (max-width:650px) and (hover:none) and (pointer:coarse) {
 
   .phone-only {
-    display:inline-block;
+    display:flex;
   }
 
   .sidebar {
@@ -424,8 +441,23 @@ input[type=file] { display:none; }
       </div>
 
       <div style="display:flex;gap:8px;align-items:center">
-        <button class="phone-only" onclick="openInstagramHelper()">
-          📸
+
+        <button class="phone-only instagram-btn"
+          onclick="openInstagramHelper()"
+          aria-label="Instagram">
+
+          <svg viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/>
+
+          </svg>
         </button>
 
         <span id="status">ONLINE</span>
@@ -471,7 +503,7 @@ input[type=file] { display:none; }
 <div class="ig-panel" id="igPanel">
   <div class="ig-card">
 
-    <h2>📸 Instagram Helper</h2>
+    <h2>Instagram Helper</h2>
     <p class="subtitle">Prepare your Instagram message with Wonda.</p>
 
     <label>Instagram Username</label>
@@ -990,9 +1022,6 @@ async function copyAndOpenInstagram() {
     status.textContent =
       "✅ Message copied! Opening Instagram...";
 
-    // Instagram universal link:
-    // Opens the Instagram app when supported and installed,
-    // otherwise opens the profile in the browser.
     window.location.href = profileURL;
 
   } catch (error) {
