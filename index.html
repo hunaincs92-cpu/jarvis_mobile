@@ -278,7 +278,21 @@ input[type=file] { display:none; }
   font-size:12px;
 }
 
-/* Generated images */
+/* IMAGE GENERATION */
+
+.image-mode-button {
+  background:var(--bubble);
+  color:var(--text);
+  border:1px solid var(--border);
+  padding:12px;
+  white-space:nowrap;
+}
+
+.image-mode-button.active {
+  background:var(--accent);
+  color:white;
+  border-color:var(--accent);
+}
 
 .generated-image {
   display:block;
@@ -286,14 +300,8 @@ input[type=file] { display:none; }
   max-width:520px;
   border-radius:14px;
   margin-top:10px;
-  cursor:pointer;
   border:1px solid var(--border);
-}
-
-.image-caption {
-  font-size:13px;
-  color:var(--muted);
-  margin-top:8px;
+  cursor:pointer;
 }
 
 .image-loading {
@@ -308,7 +316,7 @@ input[type=file] { display:none; }
   margin-top:10px;
 }
 
-/* Instagram button */
+/* INSTAGRAM */
 
 .phone-only {
   display:none;
@@ -330,8 +338,6 @@ input[type=file] { display:none; }
   width:23px;
   height:23px;
 }
-
-/* Instagram popup */
 
 .ig-panel {
   display:none;
@@ -392,7 +398,7 @@ input[type=file] { display:none; }
   line-height:1.5;
 }
 
-/* Phone devices only */
+/* MOBILE */
 
 @media (max-width:650px) and (hover:none) and (pointer:coarse) {
   .phone-only {
@@ -436,6 +442,11 @@ input[type=file] { display:none; }
   .message { max-width:92%; }
   .composer-area { padding:10px; }
   .topbar { padding:12px; }
+
+  .image-mode-button {
+    padding:10px;
+    font-size:12px;
+  }
 }
 
 @media(max-width:650px) {
@@ -516,6 +527,14 @@ input[type=file] { display:none; }
             accept="image/*,video/mp4,video/webm" multiple>
         </label>
 
+        <button
+          class="image-mode-button"
+          id="imageModeButton"
+          onclick="toggleImageMode()"
+          title="Turn image generation mode on or off">
+          🎨
+        </button>
+
         <textarea id="messageInput"
           placeholder="Message Wonda..." rows="1"></textarea>
 
@@ -523,7 +542,7 @@ input[type=file] { display:none; }
 
       </div>
 
-      <div class="small">
+      <div class="small" id="composerHint">
         Photos: max 8/day · Videos: max 7/day · Resets at midnight Pakistan time.
       </div>
 
@@ -569,22 +588,26 @@ input[type=file] { display:none; }
 </div>
 
 <script>
+
 /* CONFIGURATION */
 
-const API_URL = "https://silent-night-a7f4.hunaincs92.workers.dev/";
+const API_URL =
+  "https://silent-night-a7f4.hunaincs92.workers.dev/";
+
+const IMAGE_API =
+  "https://image.pollinations.ai/prompt/";
 
 const HISTORY_KEY = "wonda-history-v3";
 const THEME_KEY = "wonda-theme";
 const DEVICE_KEY = "wonda-device-id";
 
-/* IMAGE GENERATION CONFIG */
-
-const IMAGE_API = "https://image.pollinations.ai/prompt/";
-
 let chats = [];
 let activeChatId = null;
+
 let selectedPhotos = [];
 let selectedVideos = [];
+
+let imageMode = false;
 
 let usage = {
   photos:0,
@@ -612,7 +635,10 @@ if (!deviceId) {
 function loadChats() {
   try {
     chats = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-    if (!Array.isArray(chats)) chats = [];
+
+    if (!Array.isArray(chats)) {
+      chats = [];
+    }
   } catch {
     chats = [];
   }
@@ -686,7 +712,6 @@ function deleteChat(id) {
 
 function renderHistory() {
   const history = document.getElementById("history");
-
   history.innerHTML = "";
 
   chats.forEach(chat => {
@@ -720,7 +745,7 @@ function renderHistory() {
   });
 }
 
-/* RENDER CHAT INCLUDING GENERATED IMAGES */
+/* RENDER MESSAGES */
 
 function renderMessages() {
   const el = document.getElementById("messages");
@@ -729,7 +754,7 @@ function renderMessages() {
   const chat = currentChat();
   if (!chat) return;
 
-  chat.messages.forEach((msg,index) => {
+  chat.messages.forEach(msg => {
     const div = document.createElement("div");
 
     div.className = "message " +
@@ -738,7 +763,9 @@ function renderMessages() {
     if (msg.type === "image") {
 
       const caption = document.createElement("div");
-      caption.textContent = msg.content || "Here's your image! 💜";
+      caption.textContent =
+        msg.content || "Here's your generated image! 💜";
+
       div.appendChild(caption);
 
       if (msg.pending) {
@@ -752,49 +779,57 @@ function renderMessages() {
         error.className = "image-error";
         error.textContent = msg.error ||
           "Image could not load. Please try again later.";
+
         div.appendChild(error);
 
       } else if (msg.url) {
+
         const img = document.createElement("img");
 
         img.className = "generated-image";
         img.src = msg.url;
         img.alt = "WONDA generated image";
         img.loading = "lazy";
-        img.referrerPolicy = "no-referrer";
 
-        img.onclick = () => {
-          window.open(msg.url,"_blank","noopener,noreferrer");
+        img.onload = () => {
+          if (msg.pending) {
+            msg.pending = false;
+            saveChats();
+          }
         };
 
         img.onerror = () => {
-          const latestChat = chats.find(c => c.id === chat.id);
-          if (!latestChat) return;
+          if (msg.failed) return;
 
-          const latestMsg = latestChat.messages[index];
+          msg.pending = false;
+          msg.failed = true;
+          msg.error =
+            "Image service failed or its free limit was reached. Please try again later.";
 
-          if (latestMsg && latestMsg.type === "image" &&
-              !latestMsg.failed) {
-            latestMsg.failed = true;
-            latestMsg.pending = false;
-            latestMsg.error =
-              "Image generation failed or the free service is busy. Please try again later.";
+          saveChats();
 
-            saveChats();
-
-            if (activeChatId === chat.id) {
-              renderMessages();
-            }
+          if (activeChatId === chat.id) {
+            renderMessages();
           }
+        };
+
+        img.onclick = () => {
+          window.open(
+            msg.url,
+            "_blank",
+            "noopener,noreferrer"
+          );
         };
 
         div.appendChild(img);
       }
 
     } else {
-      div.textContent = typeof msg.content === "string"
-        ? msg.content
-        : "[Message with attachment]";
+
+      div.textContent =
+        typeof msg.content === "string"
+          ? msg.content
+          : "[Message with attachment]";
     }
 
     el.appendChild(div);
@@ -803,15 +838,39 @@ function renderMessages() {
   el.scrollTop = el.scrollHeight;
 }
 
-/* THEME */
+/* DARK MODE */
 
 function toggleTheme() {
   document.body.classList.toggle("dark");
 
   localStorage.setItem(
     THEME_KEY,
-    document.body.classList.contains("dark") ? "dark" : "light"
+    document.body.classList.contains("dark")
+      ? "dark"
+      : "light"
   );
+}
+
+/* IMAGE MODE BUTTON */
+
+function toggleImageMode() {
+  imageMode = !imageMode;
+
+  const button = document.getElementById("imageModeButton");
+  const input = document.getElementById("messageInput");
+  const hint = document.getElementById("composerHint");
+
+  button.classList.toggle("active",imageMode);
+
+  if (imageMode) {
+    input.placeholder = "Describe the image you want...";
+    hint.textContent =
+      "🎨 Image mode ON · Write a prompt and press Send.";
+  } else {
+    input.placeholder = "Message Wonda...";
+    hint.textContent =
+      "Photos: max 8/day · Videos: max 7/day · Resets at midnight Pakistan time.";
+  }
 }
 
 /* USAGE COUNTER */
@@ -844,7 +903,7 @@ async function refreshUsage() {
   }
 }
 
-/* PHOTO COMPRESSION */
+/* IMAGE COMPRESSION */
 
 async function compressImage(file) {
   if (file.size > 12 * 1024 * 1024) {
@@ -873,11 +932,12 @@ async function compressImage(file) {
 
 /* MEDIA SELECTION */
 
-document.getElementById("mediaInput").addEventListener("change",async event => {
+document.getElementById("mediaInput").addEventListener("change",event => {
   const files = Array.from(event.target.files || []);
   event.target.value = "";
 
   for (const file of files) {
+
     if (file.type.startsWith("image/")) {
 
       if (usage.photos + selectedPhotos.length >= usage.photoLimit) {
@@ -966,18 +1026,22 @@ function renderMediaPreview() {
 function isImageRequest(text) {
   const value = text.toLowerCase().trim();
 
-  const english =
-    /\b(generate|create|draw|make)\b.{0,100}\b(image|picture|artwork|illustration|wallpaper|portrait)\b/i.test(value) ||
-    /\b(image|picture|artwork|illustration|wallpaper|portrait)\b.{0,100}\b(generate|create|draw|make)\b/i.test(value);
+  const action =
+    /\b(generate|create|draw|make|design|illustrate|paint)\b/i;
+
+  const subject =
+    /\b(image|picture|photo|artwork|illustration|wallpaper|portrait|anime|character|boy|girl|landscape|logo|gaming setup|sunset|cat|dog|dragon|robot|avatar|poster|scene|city|room|car)\b/i;
 
   const romanUrdu =
-    /\b(image|tasveer|picture|wallpaper)\b.{0,60}\b(banao|bana do|banaado|banado|bana dein|bana)\b/i.test(value) ||
-    /\b(banao|bana do|banaado|banado|bana dein)\b.{0,60}\b(image|tasveer|picture|wallpaper)\b/i.test(value);
+    /\b(banao|bana do|banaado|banado|draw kar|tasveer banao|image bana)\b/i;
 
-  return english || romanUrdu;
+  return (
+    (action.test(value) && subject.test(value)) ||
+    romanUrdu.test(value)
+  );
 }
 
-/* AI IMAGE GENERATION */
+/* GENERATE IMAGE */
 
 async function generateImage(prompt) {
   const chat = currentChat();
@@ -986,7 +1050,7 @@ async function generateImage(prompt) {
   const input = document.getElementById("messageInput");
   const status = document.getElementById("status");
 
-  if (!chat) return;
+  if (!chat || !prompt.trim()) return;
 
   const cleanPrompt = prompt.trim().slice(0,700);
 
@@ -1001,10 +1065,19 @@ async function generateImage(prompt) {
 
   input.value = "";
 
+  imageMode = false;
+  document.getElementById("imageModeButton")
+    .classList.remove("active");
+
+  input.placeholder = "Message Wonda...";
+
+  document.getElementById("composerHint").textContent =
+    "Photos: max 8/day · Videos: max 7/day · Resets at midnight Pakistan time.";
+
   const imageMessage = {
     role:"assistant",
     type:"image",
-    content:"I'm creating your image. Please wait... 🎨",
+    content:"🎨 Wonda is creating your image...",
     url:null,
     pending:true,
     failed:false
@@ -1019,19 +1092,24 @@ async function generateImage(prompt) {
   renderMessages();
 
   try {
+
+    const seed = Math.floor(Math.random() * 1000000000);
+
     const imageUrl =
       IMAGE_API +
       encodeURIComponent(cleanPrompt) +
-      "?width=768&height=768";
+      "?width=768&height=768&seed=" + seed +
+      "&safe=true";
 
     imageMessage.url = imageUrl;
-    imageMessage.pending = false;
-    imageMessage.content = "Here's your generated image! 💜";
+    imageMessage.content = "Here's your image! 💜";
 
   } catch (error) {
+
     imageMessage.pending = false;
     imageMessage.failed = true;
-    imageMessage.error = "Image generation failed: " + error.message;
+    imageMessage.error =
+      "Image generation failed: " + error.message;
   }
 
   saveChats();
@@ -1053,13 +1131,13 @@ async function sendMessage() {
     return;
   }
 
-  /* Send image requests to image generator */
+  /* IMAGE GENERATION */
 
   if (
     text &&
     !selectedPhotos.length &&
     !selectedVideos.length &&
-    isImageRequest(text)
+    (imageMode || isImageRequest(text))
   ) {
     await generateImage(text);
     return;
@@ -1086,7 +1164,8 @@ async function sendMessage() {
   let userContent = text || "Please look at the attached photo.";
 
   if (videoFiles.length) {
-    userContent += `\n\nI selected ${videoFiles.length} video(s), but their contents have not been uploaded or analyzed.`;
+    userContent +=
+      `\n\nI selected ${videoFiles.length} video(s), but their contents have not been uploaded or analyzed.`;
   }
 
   const chat = currentChat();
@@ -1110,9 +1189,11 @@ async function sendMessage() {
   document.getElementById("status").textContent = "THINKING...";
 
   try {
+
     let content = userContent;
 
     if (photoFiles.length) {
+
       content = [{
         type:"text",
         text:userContent
@@ -1129,8 +1210,12 @@ async function sendMessage() {
     }
 
     const apiMessages = chat.messages.slice(-20).map((msg,index,arr) => {
+
       if (msg.role === "user" && index === arr.length - 1) {
-        return {role:"user",content};
+        return {
+          role:"user",
+          content
+        };
       }
 
       return {
@@ -1171,6 +1256,7 @@ async function sendMessage() {
     }
 
   } catch(error) {
+
     chat.messages.push({
       role:"assistant",
       content:"Sorry, something went wrong: " + error.message
@@ -1186,7 +1272,7 @@ async function sendMessage() {
   document.getElementById("status").textContent = "ONLINE";
 }
 
-/* INSTAGRAM MESSAGE HELPER */
+/* INSTAGRAM HELPER */
 
 function openInstagramHelper() {
   document.getElementById("igPanel").style.display = "flex";
@@ -1226,9 +1312,11 @@ async function copyAndOpenInstagram() {
   }
 
   const profileURL =
-    "https://www.instagram.com/" + encodeURIComponent(username) + "/";
+    "https://www.instagram.com/" +
+    encodeURIComponent(username) + "/";
 
   try {
+
     await navigator.clipboard.writeText(message);
 
     status.textContent =
@@ -1237,25 +1325,30 @@ async function copyAndOpenInstagram() {
     window.location.href = profileURL;
 
   } catch (error) {
+
     status.textContent =
       "Clipboard permission denied. Please allow clipboard access and try again.";
   }
 }
 
-/* POPUP AND KEYBOARD */
+/* POPUP */
 
-document.getElementById("igPanel").addEventListener("click", function(event) {
+document.getElementById("igPanel").addEventListener("click",function(event) {
   if (event.target === this) {
     closeInstagramHelper();
   }
 });
 
-document.getElementById("messageInput").addEventListener("keydown",event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendMessage();
-  }
-});
+/* ENTER TO SEND */
+
+document.getElementById("messageInput")
+  .addEventListener("keydown",event => {
+
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
 
 /* STARTUP */
 
