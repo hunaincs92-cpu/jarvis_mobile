@@ -9,13 +9,13 @@
 <style>
 :root {
   --bg:#f5f2ff;
-  --panel:#fff;
+  --panel:#ffffff;
   --text:#28243a;
   --muted:#77718b;
   --accent:#8065df;
   --border:#e8e2f5;
   --bubble:#eee9ff;
-  --danger:#dc5368;
+  --danger:#d93655;
 }
 
 body.dark {
@@ -48,11 +48,11 @@ body {
 }
 
 .sidebar {
-  width:250px;
+  width:270px;
   flex-shrink:0;
   background:var(--panel);
   border-right:1px solid var(--border);
-  padding:18px;
+  padding:15px;
   display:flex;
   flex-direction:column;
   gap:12px;
@@ -67,17 +67,12 @@ body {
 
 button {
   border:0;
-  border-radius:12px;
-  padding:12px 15px;
+  border-radius:10px;
+  padding:11px 14px;
   cursor:pointer;
   background:var(--accent);
   color:white;
   font-size:14px;
-}
-
-button.secondary {
-  background:var(--bubble);
-  color:var(--text);
 }
 
 button:disabled {
@@ -85,47 +80,63 @@ button:disabled {
   cursor:not-allowed;
 }
 
-.history {
-  overflow:auto;
-  display:flex;
-  flex-direction:column;
-  gap:7px;
-}
-
-.history-item {
-  display:flex;
-  align-items:center;
-  gap:5px;
-  min-width:0;
-}
-
-.history-open {
-  flex:1;
-  min-width:0;
-  text-align:left;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
+.secondary {
   background:var(--bubble);
   color:var(--text);
 }
 
+.history-heading {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:bold;
+  margin-top:5px;
+}
+
+.history {
+  flex:1;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+
+.history-item {
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  padding:8px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--bg);
+}
+
+.history-open {
+  display:block;
+  width:100%;
+  text-align:left;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  background:transparent;
+  color:var(--text);
+  padding:9px 7px;
+}
+
 .history-open.active {
-  background:var(--accent);
-  color:white;
+  background:var(--bubble);
+  color:var(--accent);
+  font-weight:bold;
 }
 
 .delete-chat {
-  flex-shrink:0;
-  padding:10px;
-  min-width:39px;
-  background:transparent;
-  color:var(--danger);
-  font-size:17px;
-}
-
-.delete-chat:hover {
-  background:var(--bubble);
+  width:100%;
+  display:block;
+  background:var(--danger);
+  color:white;
+  padding:8px;
+  font-size:13px;
+  border-radius:8px;
 }
 
 .main {
@@ -269,8 +280,8 @@ input[type=file] { display:none; }
 
 @media(max-width:650px) {
   .sidebar {
-    width:82px;
-    padding:10px 6px;
+    width:115px;
+    padding:8px;
   }
 
   .brand {
@@ -283,33 +294,22 @@ input[type=file] { display:none; }
   }
 
   .sidebar > button {
-    padding:12px 5px;
+    padding:10px 4px;
     font-size:12px;
   }
 
   .history-item {
-    flex-direction:column;
-    gap:2px;
+    padding:4px;
   }
 
   .history-open {
-    width:100%;
-    height:34px;
-    padding:5px;
-    text-align:center;
-    font-size:0;
-  }
-
-  .history-open::first-letter {
-    font-size:14px;
+    font-size:11px;
+    padding:7px 2px;
   }
 
   .delete-chat {
-    width:100%;
-    min-width:0;
-    height:27px;
-    padding:2px;
-    font-size:15px;
+    font-size:11px;
+    padding:7px 2px;
   }
 
   .messages { padding:14px; }
@@ -325,17 +325,17 @@ input[type=file] { display:none; }
 <div class="app">
 
   <aside class="sidebar">
+
     <div class="brand">✦ <span class="side-text">WONDA</span></div>
 
     <button onclick="newChat()">
       ＋ <span class="side-text">New Chat</span>
     </button>
 
-    <div class="side-text" style="font-size:12px;color:var(--muted)">
-      CHAT HISTORY
-    </div>
+    <div class="history-heading">CHAT HISTORY</div>
 
     <div class="history" id="history"></div>
+
   </aside>
 
   <main class="main">
@@ -348,7 +348,7 @@ input[type=file] { display:none; }
 
       <div style="display:flex;gap:8px;align-items:center">
         <span id="status">ONLINE</span>
-        <button class="secondary" onclick="toggleTheme()" title="Change theme">◐</button>
+        <button class="secondary" onclick="toggleTheme()">◐</button>
       </div>
     </header>
 
@@ -356,7 +356,9 @@ input[type=file] { display:none; }
 
     <section class="composer-area">
 
-      <div class="usage" id="usage">Checking daily upload limits...</div>
+      <div class="usage" id="usage">
+        Checking daily upload limits...
+      </div>
 
       <div class="media-preview" id="mediaPreview"></div>
 
@@ -380,6 +382,7 @@ input[type=file] { display:none; }
       </div>
 
     </section>
+
   </main>
 </div>
 
@@ -462,67 +465,79 @@ function openChat(id) {
   renderMessages();
 }
 
-function deleteChat(id,event) {
-  if (event) event.stopPropagation();
-
+function deleteChat(id) {
   const chat = chats.find(c => c.id === id);
   if (!chat) return;
 
-  const confirmed = confirm(
-    `Delete "${chat.title}"?\n\nThis chat will be permanently removed from this browser.`
-  );
-
-  if (!confirmed) return;
-
-  chats = chats.filter(c => c.id !== id);
-
-  if (!chats.length) {
-    activeChatId = null;
-    newChat();
+  if (!confirm("Are you sure you want to delete this chat?")) {
     return;
   }
 
+  chats = chats.filter(c => c.id !== id);
+
   if (activeChatId === id) {
-    activeChatId = chats[0].id;
+    activeChatId = null;
   }
 
-  saveChats();
-  renderMessages();
+  if (chats.length === 0) {
+    newChat();
+  } else {
+    if (!activeChatId) {
+      activeChatId = chats[0].id;
+    }
+
+    saveChats();
+    renderMessages();
+  }
 }
 
+/* CHAT HISTORY WITH VISIBLE DELETE BUTTON */
 function renderHistory() {
-  const el = document.getElementById("history");
-  el.innerHTML = "";
+  const history = document.getElementById("history");
+
+  history.innerHTML = "";
 
   chats.forEach(chat => {
+
     const item = document.createElement("div");
     item.className = "history-item";
 
     const openButton = document.createElement("button");
-    openButton.className = "history-open" +
-      (chat.id === activeChatId ? " active" : "");
+
+    openButton.className = "history-open";
+
+    if (chat.id === activeChatId) {
+      openButton.classList.add("active");
+    }
 
     openButton.textContent = "💬 " + chat.title;
     openButton.title = chat.title;
-    openButton.onclick = () => openChat(chat.id);
+
+    openButton.onclick = function() {
+      openChat(chat.id);
+    };
 
     const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-chat";
-    deleteButton.textContent = "🗑️";
-    deleteButton.title = "Delete this chat";
-    deleteButton.setAttribute("aria-label","Delete " + chat.title);
 
-    deleteButton.onclick = event => deleteChat(chat.id,event);
+    deleteButton.className = "delete-chat";
+    deleteButton.textContent = "🗑 DELETE";
+    deleteButton.type = "button";
+
+    deleteButton.onclick = function(event) {
+      event.stopPropagation();
+      deleteChat(chat.id);
+    };
 
     item.appendChild(openButton);
     item.appendChild(deleteButton);
 
-    el.appendChild(item);
+    history.appendChild(item);
   });
 }
 
 function renderMessages() {
   const el = document.getElementById("messages");
+
   el.innerHTML = "";
 
   const chat = currentChat();
@@ -560,7 +575,7 @@ function updateUsageDisplay() {
 
 async function refreshUsage() {
   try {
-    const res = await fetch(API_URL + "usage",{
+    const res = await fetch(API_URL + "usage", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({deviceId})
@@ -568,26 +583,15 @@ async function refreshUsage() {
 
     const data = await res.json();
 
-    if (!res.ok) {
-      throw new Error(data.error || "Usage check failed");
-    }
+    if (!res.ok) throw new Error(data.error || "Usage check failed");
 
     usage = data;
     updateUsageDisplay();
 
-  } catch(err) {
+  } catch (err) {
     document.getElementById("usage").textContent =
       "Upload counter unavailable: " + err.message;
   }
-}
-
-function fileToDataURL(file) {
-  return new Promise((resolve,reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
 }
 
 async function compressImage(file) {
@@ -662,6 +666,7 @@ document.getElementById("mediaInput").addEventListener("change",async event => {
 
 function renderMediaPreview() {
   const el = document.getElementById("mediaPreview");
+
   el.innerHTML = "";
 
   selectedPhotos.forEach((file,index) => {
@@ -786,7 +791,7 @@ async function sendMessage() {
       };
     });
 
-    const response = await fetch(API_URL,{
+    const response = await fetch(API_URL, {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
