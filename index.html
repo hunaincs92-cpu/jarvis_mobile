@@ -278,7 +278,78 @@ input[type=file] { display:none; }
   font-size:12px;
 }
 
-@media(max-width:650px) {
+/* Instagram button hidden by default */
+.phone-only {
+  display:none;
+}
+
+/* Instagram helper popup */
+.ig-panel {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:rgba(0,0,0,.7);
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+
+.ig-card {
+  width:100%;
+  max-width:420px;
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 15px 50px rgba(0,0,0,.3);
+}
+
+.ig-card input,
+.ig-card textarea {
+  width:100%;
+  margin:7px 0 14px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--bg);
+  color:var(--text);
+  font:inherit;
+}
+
+.ig-card textarea {
+  min-height:100px;
+  resize:vertical;
+}
+
+.ig-actions {
+  display:flex;
+  gap:8px;
+}
+
+.ig-actions button {
+  flex:1;
+}
+
+.ig-close {
+  background:var(--bubble);
+  color:var(--text);
+}
+
+.ig-note {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+}
+
+/* Phone devices only */
+@media (max-width:650px) and (hover:none) and (pointer:coarse) {
+
+  .phone-only {
+    display:inline-block;
+  }
+
   .sidebar {
     width:115px;
     padding:8px;
@@ -317,6 +388,12 @@ input[type=file] { display:none; }
   .composer-area { padding:10px; }
   .topbar { padding:12px; }
 }
+
+@media(max-width:650px) {
+  .ig-card {
+    padding:16px;
+  }
+}
 </style>
 </head>
 
@@ -347,6 +424,10 @@ input[type=file] { display:none; }
       </div>
 
       <div style="display:flex;gap:8px;align-items:center">
+        <button class="phone-only" onclick="openInstagramHelper()">
+          📸
+        </button>
+
         <span id="status">ONLINE</span>
         <button class="secondary" onclick="toggleTheme()">◐</button>
       </div>
@@ -384,6 +465,45 @@ input[type=file] { display:none; }
     </section>
 
   </main>
+</div>
+
+<!-- INSTAGRAM HELPER -->
+<div class="ig-panel" id="igPanel">
+  <div class="ig-card">
+
+    <h2>📸 Instagram Helper</h2>
+    <p class="subtitle">Prepare your Instagram message with Wonda.</p>
+
+    <label>Instagram Username</label>
+    <input
+      id="igUsername"
+      type="text"
+      placeholder="@username"
+      autocomplete="off"
+      maxlength="31"
+    >
+
+    <label>Your Message</label>
+    <textarea
+      id="igMessage"
+      placeholder="Write your message..."
+    ></textarea>
+
+    <div class="ig-actions">
+      <button onclick="copyAndOpenInstagram()">
+        📋 Copy & Open
+      </button>
+
+      <button class="ig-close" onclick="closeInstagramHelper()">
+        Close
+      </button>
+    </div>
+
+    <p class="ig-note" id="igStatus">
+      Your message will be copied and the Instagram profile will open.
+    </p>
+
+  </div>
 </div>
 
 <script>
@@ -491,19 +611,16 @@ function deleteChat(id) {
   }
 }
 
-/* CHAT HISTORY WITH VISIBLE DELETE BUTTON */
 function renderHistory() {
   const history = document.getElementById("history");
 
   history.innerHTML = "";
 
   chats.forEach(chat => {
-
     const item = document.createElement("div");
     item.className = "history-item";
 
     const openButton = document.createElement("button");
-
     openButton.className = "history-open";
 
     if (chat.id === activeChatId) {
@@ -512,32 +629,25 @@ function renderHistory() {
 
     openButton.textContent = "💬 " + chat.title;
     openButton.title = chat.title;
-
-    openButton.onclick = function() {
-      openChat(chat.id);
-    };
+    openButton.onclick = () => openChat(chat.id);
 
     const deleteButton = document.createElement("button");
-
     deleteButton.className = "delete-chat";
     deleteButton.textContent = "🗑 DELETE";
     deleteButton.type = "button";
-
-    deleteButton.onclick = function(event) {
+    deleteButton.onclick = event => {
       event.stopPropagation();
       deleteChat(chat.id);
     };
 
     item.appendChild(openButton);
     item.appendChild(deleteButton);
-
     history.appendChild(item);
   });
 }
 
 function renderMessages() {
   const el = document.getElementById("messages");
-
   el.innerHTML = "";
 
   const chat = currentChat();
@@ -624,9 +734,7 @@ document.getElementById("mediaInput").addEventListener("change",async event => {
   event.target.value = "";
 
   for (const file of files) {
-
     if (file.type.startsWith("image/")) {
-
       if (usage.photos + selectedPhotos.length >= usage.photoLimit) {
         alert("Daily photo limit reached.");
         continue;
@@ -643,7 +751,6 @@ document.getElementById("mediaInput").addEventListener("change",async event => {
       file.type === "video/mp4" ||
       file.type === "video/webm"
     ) {
-
       if (usage.videos + selectedVideos.length >= usage.videoLimit) {
         alert("Daily video selection limit reached.");
         continue;
@@ -666,7 +773,6 @@ document.getElementById("mediaInput").addEventListener("change",async event => {
 
 function renderMediaPreview() {
   const el = document.getElementById("mediaPreview");
-
   el.innerHTML = "";
 
   selectedPhotos.forEach((file,index) => {
@@ -678,7 +784,6 @@ function renderMediaPreview() {
 
     const remove = document.createElement("button");
     remove.textContent = "×";
-
     remove.onclick = () => {
       selectedPhotos.splice(index,1);
       renderMediaPreview();
@@ -698,7 +803,6 @@ function renderMediaPreview() {
 
     const remove = document.createElement("button");
     remove.textContent = "×";
-
     remove.onclick = () => {
       selectedVideos.splice(index,1);
       renderMediaPreview();
@@ -823,7 +927,6 @@ async function sendMessage() {
     }
 
   } catch(error) {
-
     chat.messages.push({
       role:"assistant",
       content:"Sorry, something went wrong: " + error.message
@@ -838,6 +941,71 @@ async function sendMessage() {
   sendButton.disabled = false;
   document.getElementById("status").textContent = "ONLINE";
 }
+
+/* INSTAGRAM MESSAGE HELPER */
+
+function openInstagramHelper() {
+  document.getElementById("igPanel").style.display = "flex";
+  document.getElementById("igUsername").focus();
+}
+
+function closeInstagramHelper() {
+  document.getElementById("igPanel").style.display = "none";
+}
+
+async function copyAndOpenInstagram() {
+  const username = document
+    .getElementById("igUsername")
+    .value.trim()
+    .replace(/^@/, "");
+
+  const message = document
+    .getElementById("igMessage")
+    .value.trim();
+
+  const status = document.getElementById("igStatus");
+
+  if (!/^[a-zA-Z0-9._]{1,30}$/.test(username)) {
+    status.textContent = "Please enter a valid Instagram username.";
+    return;
+  }
+
+  if (!message) {
+    status.textContent = "Please write a message first.";
+    return;
+  }
+
+  if (!navigator.clipboard || !window.isSecureContext) {
+    status.textContent =
+      "Clipboard access is unavailable. Open WONDA using HTTPS and allow clipboard permission.";
+    return;
+  }
+
+  const profileURL =
+    "https://www.instagram.com/" + encodeURIComponent(username) + "/";
+
+  try {
+    await navigator.clipboard.writeText(message);
+
+    status.textContent =
+      "✅ Message copied! Opening Instagram...";
+
+    // Instagram universal link:
+    // Opens the Instagram app when supported and installed,
+    // otherwise opens the profile in the browser.
+    window.location.href = profileURL;
+
+  } catch (error) {
+    status.textContent =
+      "Clipboard permission denied. Please allow clipboard access and try again.";
+  }
+}
+
+document.getElementById("igPanel").addEventListener("click", function(event) {
+  if (event.target === this) {
+    closeInstagramHelper();
+  }
+});
 
 document.getElementById("messageInput").addEventListener("keydown",event => {
   if (event.key === "Enter" && !event.shiftKey) {
