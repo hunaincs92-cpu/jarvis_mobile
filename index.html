@@ -1,87 +1,317 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WONDA AI</title>
+
 <style>
 :root {
-  --bg:#f5f2ff; --panel:#fff; --text:#28243a; --muted:#77718b;
-  --accent:#8065df; --border:#e8e2f5; --bubble:#eee9ff;
+  --bg:#f5f2ff;
+  --panel:#fff;
+  --text:#28243a;
+  --muted:#77718b;
+  --accent:#8065df;
+  --border:#e8e2f5;
+  --bubble:#eee9ff;
+  --danger:#dc5368;
 }
+
 body.dark {
-  --bg:#11101a; --panel:#1c1a29; --text:#f5f1ff; --muted:#aaa3bd;
-  --accent:#a58cff; --border:#343044; --bubble:#302943;
+  --bg:#11101a;
+  --panel:#1c1a29;
+  --text:#f5f1ff;
+  --muted:#aaa3bd;
+  --accent:#a58cff;
+  --border:#343044;
+  --bubble:#302943;
+  --danger:#ff7188;
 }
+
 * { box-sizing:border-box; }
+
 body {
-  margin:0; background:var(--bg); color:var(--text);
-  font-family:Arial, sans-serif; height:100vh; overflow:hidden;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  height:100vh;
+  overflow:hidden;
 }
-.app { display:flex; height:100vh; max-width:1200px; margin:auto; }
+
+.app {
+  display:flex;
+  height:100vh;
+  max-width:1200px;
+  margin:auto;
+}
+
 .sidebar {
-  width:250px; background:var(--panel); border-right:1px solid var(--border);
-  padding:18px; display:flex; flex-direction:column; gap:12px;
+  width:250px;
+  flex-shrink:0;
+  background:var(--panel);
+  border-right:1px solid var(--border);
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
 }
-.brand { font-size:25px; font-weight:bold; color:var(--accent); padding:8px 4px; }
+
+.brand {
+  font-size:25px;
+  font-weight:bold;
+  color:var(--accent);
+  padding:8px 4px;
+}
+
 button {
-  border:0; border-radius:12px; padding:12px 15px; cursor:pointer;
-  background:var(--accent); color:white; font-size:14px;
+  border:0;
+  border-radius:12px;
+  padding:12px 15px;
+  cursor:pointer;
+  background:var(--accent);
+  color:white;
+  font-size:14px;
 }
-button.secondary { background:var(--bubble); color:var(--text); }
-button:disabled { opacity:.5; cursor:not-allowed; }
-.history { overflow:auto; display:flex; flex-direction:column; gap:7px; }
-.history button { text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.main { flex:1; min-width:0; display:flex; flex-direction:column; }
+
+button.secondary {
+  background:var(--bubble);
+  color:var(--text);
+}
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.history {
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+
+.history-item {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-width:0;
+}
+
+.history-open {
+  flex:1;
+  min-width:0;
+  text-align:left;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  background:var(--bubble);
+  color:var(--text);
+}
+
+.history-open.active {
+  background:var(--accent);
+  color:white;
+}
+
+.delete-chat {
+  flex-shrink:0;
+  padding:10px;
+  min-width:39px;
+  background:transparent;
+  color:var(--danger);
+  font-size:17px;
+}
+
+.delete-chat:hover {
+  background:var(--bubble);
+}
+
+.main {
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+
 .topbar {
-  padding:15px 20px; border-bottom:1px solid var(--border);
-  display:flex; justify-content:space-between; align-items:center;
+  padding:15px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
   background:var(--panel);
 }
-.subtitle { color:var(--muted); font-size:12px; margin-top:4px; }
+
+.subtitle {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:4px;
+}
+
 .messages {
-  flex:1; overflow:auto; padding:22px; display:flex;
-  flex-direction:column; gap:16px;
+  flex:1;
+  overflow:auto;
+  padding:22px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
 }
+
 .message {
-  max-width:85%; padding:13px 16px; border-radius:17px;
-  line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere;
+  max-width:85%;
+  padding:13px 16px;
+  border-radius:17px;
+  line-height:1.5;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
-.user { align-self:flex-end; background:var(--accent); color:white; }
-.bot { align-self:flex-start; background:var(--bubble); }
-.composer-area { padding:14px 18px 18px; background:var(--panel); border-top:1px solid var(--border); }
-.usage { font-size:12px; color:var(--muted); margin-bottom:10px; }
-.media-preview { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:10px; }
+
+.user {
+  align-self:flex-end;
+  background:var(--accent);
+  color:white;
+}
+
+.bot {
+  align-self:flex-start;
+  background:var(--bubble);
+}
+
+.composer-area {
+  padding:14px 18px 18px;
+  background:var(--panel);
+  border-top:1px solid var(--border);
+}
+
+.usage {
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+
+.media-preview {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-bottom:10px;
+}
+
 .preview {
-  position:relative; width:90px; height:85px; border-radius:10px;
-  overflow:hidden; background:var(--bubble);
+  position:relative;
+  width:90px;
+  height:85px;
+  border-radius:10px;
+  overflow:hidden;
+  background:var(--bubble);
 }
-.preview img,.preview video { width:100%; height:100%; object-fit:cover; }
+
+.preview img,.preview video {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
 .preview button {
-  position:absolute; top:3px; right:3px; padding:3px 7px;
-  border-radius:50%; background:#d94b62;
+  position:absolute;
+  top:3px;
+  right:3px;
+  padding:3px 7px;
+  border-radius:50%;
+  background:#d94b62;
 }
-.composer { display:flex; align-items:flex-end; gap:8px; }
+
+.composer {
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+}
+
 textarea {
-  flex:1; resize:none; min-height:48px; max-height:130px;
-  border:1px solid var(--border); border-radius:14px; padding:14px;
-  font:inherit; background:var(--bg); color:var(--text); outline:none;
+  flex:1;
+  resize:none;
+  min-height:48px;
+  max-height:130px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+  font:inherit;
+  background:var(--bg);
+  color:var(--text);
+  outline:none;
 }
+
 .file-label {
-  display:inline-flex; align-items:center; justify-content:center;
-  background:var(--bubble); color:var(--text); border-radius:12px;
-  padding:13px; cursor:pointer; min-width:45px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--bubble);
+  color:var(--text);
+  border-radius:12px;
+  padding:13px;
+  cursor:pointer;
+  min-width:45px;
 }
+
 input[type=file] { display:none; }
-.small { font-size:11px; color:var(--muted); margin-top:8px; }
-#status { color:var(--muted); font-size:12px; }
+
+.small {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:8px;
+}
+
+#status {
+  color:var(--muted);
+  font-size:12px;
+}
+
 @media(max-width:650px) {
-  .sidebar { width:65px; padding:10px 6px; }
-  .brand { font-size:19px; text-align:center; }
-  .sidebar .side-text { display:none; }
-  .sidebar button { padding:12px 5px; font-size:12px; }
-  .history button { font-size:0; height:35px; }
-  .history button::first-letter { font-size:14px; }
+  .sidebar {
+    width:82px;
+    padding:10px 6px;
+  }
+
+  .brand {
+    font-size:19px;
+    text-align:center;
+  }
+
+  .sidebar .side-text {
+    display:none;
+  }
+
+  .sidebar > button {
+    padding:12px 5px;
+    font-size:12px;
+  }
+
+  .history-item {
+    flex-direction:column;
+    gap:2px;
+  }
+
+  .history-open {
+    width:100%;
+    height:34px;
+    padding:5px;
+    text-align:center;
+    font-size:0;
+  }
+
+  .history-open::first-letter {
+    font-size:14px;
+  }
+
+  .delete-chat {
+    width:100%;
+    min-width:0;
+    height:27px;
+    padding:2px;
+    font-size:15px;
+  }
+
   .messages { padding:14px; }
   .message { max-width:92%; }
   .composer-area { padding:10px; }
@@ -89,21 +319,33 @@ input[type=file] { display:none; }
 }
 </style>
 </head>
+
 <body>
+
 <div class="app">
+
   <aside class="sidebar">
     <div class="brand">✦ <span class="side-text">WONDA</span></div>
-    <button onclick="newChat()">＋ <span class="side-text">New Chat</span></button>
-    <div class="side-text" style="font-size:12px;color:var(--muted)">CHAT HISTORY</div>
+
+    <button onclick="newChat()">
+      ＋ <span class="side-text">New Chat</span>
+    </button>
+
+    <div class="side-text" style="font-size:12px;color:var(--muted)">
+      CHAT HISTORY
+    </div>
+
     <div class="history" id="history"></div>
   </aside>
 
   <main class="main">
+
     <header class="topbar">
       <div>
         <strong>WONDA AI</strong>
         <div class="subtitle">YOUR PEACEFUL AI COMPANION</div>
       </div>
+
       <div style="display:flex;gap:8px;align-items:center">
         <span id="status">ONLINE</span>
         <button class="secondary" onclick="toggleTheme()" title="Change theme">◐</button>
@@ -113,17 +355,30 @@ input[type=file] { display:none; }
     <section class="messages" id="messages"></section>
 
     <section class="composer-area">
+
       <div class="usage" id="usage">Checking daily upload limits...</div>
+
       <div class="media-preview" id="mediaPreview"></div>
+
       <div class="composer">
+
         <label class="file-label" title="Add photos or videos">
           ＋
-          <input id="mediaInput" type="file" accept="image/*,video/mp4,video/webm" multiple>
+          <input id="mediaInput" type="file"
+          accept="image/*,video/mp4,video/webm" multiple>
         </label>
-        <textarea id="messageInput" placeholder="Message Wonda..." rows="1"></textarea>
+
+        <textarea id="messageInput"
+        placeholder="Message Wonda..." rows="1"></textarea>
+
         <button id="sendButton" onclick="sendMessage()">Send</button>
+
       </div>
-      <div class="small">Photos: max 8/day · Videos: max 7/day · Resets at midnight Pakistan time.</div>
+
+      <div class="small">
+        Photos: max 8/day · Videos: max 7/day · Resets at midnight Pakistan time.
+      </div>
+
     </section>
   </main>
 </div>
@@ -138,23 +393,37 @@ let chats = [];
 let activeChatId = null;
 let selectedPhotos = [];
 let selectedVideos = [];
-let usage = { photos:0, videos:0, photoLimit:8, videoLimit:7 };
+
+let usage = {
+  photos:0,
+  videos:0,
+  photoLimit:8,
+  videoLimit:7
+};
 
 function makeId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  return Date.now().toString(36) +
+    Math.random().toString(36).slice(2,8);
 }
 
 let deviceId = localStorage.getItem(DEVICE_KEY);
+
 if (!deviceId) {
   deviceId = makeId() + makeId();
-  localStorage.setItem(DEVICE_KEY, deviceId);
+  localStorage.setItem(DEVICE_KEY,deviceId);
 }
 
 function loadChats() {
-  try { chats = JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
-  catch { chats = []; }
-  if (!chats.length) newChat();
-  else {
+  try {
+    chats = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+    if (!Array.isArray(chats)) chats = [];
+  } catch {
+    chats = [];
+  }
+
+  if (!chats.length) {
+    newChat();
+  } else {
     activeChatId = chats[0].id;
     renderHistory();
     openChat(activeChatId);
@@ -162,21 +431,23 @@ function loadChats() {
 }
 
 function saveChats() {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(chats));
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(chats));
   renderHistory();
 }
 
 function newChat() {
   const chat = {
-    id: makeId(),
-    title: "New conversation",
-    messages: [{
+    id:makeId(),
+    title:"New conversation",
+    messages:[{
       role:"assistant",
       content:"Hello! I'm Wonda. 💜 I'm here to help you. What would you like to talk about?"
     }]
   };
+
   chats.unshift(chat);
   activeChatId = chat.id;
+
   saveChats();
   renderMessages();
 }
@@ -191,14 +462,30 @@ function openChat(id) {
   renderMessages();
 }
 
-function deleteChat(id, event) {
+function deleteChat(id,event) {
   if (event) event.stopPropagation();
+
+  const chat = chats.find(c => c.id === id);
+  if (!chat) return;
+
+  const confirmed = confirm(
+    `Delete "${chat.title}"?\n\nThis chat will be permanently removed from this browser.`
+  );
+
+  if (!confirmed) return;
+
   chats = chats.filter(c => c.id !== id);
+
   if (!chats.length) {
+    activeChatId = null;
     newChat();
     return;
   }
-  if (activeChatId === id) activeChatId = chats[0].id;
+
+  if (activeChatId === id) {
+    activeChatId = chats[0].id;
+  }
+
   saveChats();
   renderMessages();
 }
@@ -206,55 +493,89 @@ function deleteChat(id, event) {
 function renderHistory() {
   const el = document.getElementById("history");
   el.innerHTML = "";
+
   chats.forEach(chat => {
-    const btn = document.createElement("button");
-    btn.className = "secondary";
-    btn.textContent = "💬 " + chat.title;
-    btn.onclick = () => openChat(chat.id);
-    el.appendChild(btn);
+    const item = document.createElement("div");
+    item.className = "history-item";
+
+    const openButton = document.createElement("button");
+    openButton.className = "history-open" +
+      (chat.id === activeChatId ? " active" : "");
+
+    openButton.textContent = "💬 " + chat.title;
+    openButton.title = chat.title;
+    openButton.onclick = () => openChat(chat.id);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-chat";
+    deleteButton.textContent = "🗑️";
+    deleteButton.title = "Delete this chat";
+    deleteButton.setAttribute("aria-label","Delete " + chat.title);
+
+    deleteButton.onclick = event => deleteChat(chat.id,event);
+
+    item.appendChild(openButton);
+    item.appendChild(deleteButton);
+
+    el.appendChild(item);
   });
 }
 
 function renderMessages() {
   const el = document.getElementById("messages");
   el.innerHTML = "";
+
   const chat = currentChat();
   if (!chat) return;
 
   chat.messages.forEach(msg => {
     const div = document.createElement("div");
-    div.className = "message " + (msg.role === "user" ? "user" : "bot");
+
+    div.className = "message " +
+      (msg.role === "user" ? "user" : "bot");
+
     div.textContent = typeof msg.content === "string"
       ? msg.content
       : "[Message with attachment]";
+
     el.appendChild(div);
   });
+
   el.scrollTop = el.scrollHeight;
 }
 
 function toggleTheme() {
   document.body.classList.toggle("dark");
-  localStorage.setItem(THEME_KEY,
-    document.body.classList.contains("dark") ? "dark" : "light");
+
+  localStorage.setItem(
+    THEME_KEY,
+    document.body.classList.contains("dark") ? "dark" : "light"
+  );
 }
 
 function updateUsageDisplay() {
   document.getElementById("usage").textContent =
-    `📷 Photos: ${usage.photos}/${usage.photoLimit}   ·   🎥 Videos: ${usage.videos}/${usage.videoLimit}`;
+    `📷 Photos: ${usage.photos}/${usage.photoLimit} · 🎥 Videos: ${usage.videos}/${usage.videoLimit}`;
 }
 
 async function refreshUsage() {
   try {
-    const res = await fetch(API_URL + "usage", {
+    const res = await fetch(API_URL + "usage",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({deviceId})
     });
+
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Usage check failed");
+
+    if (!res.ok) {
+      throw new Error(data.error || "Usage check failed");
+    }
+
     usage = data;
     updateUsageDisplay();
-  } catch (err) {
+
+  } catch(err) {
     document.getElementById("usage").textContent =
       "Upload counter unavailable: " + err.message;
   }
@@ -275,46 +596,67 @@ async function compressImage(file) {
   }
 
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+
+  const scale = Math.min(
+    1,
+    1280 / Math.max(bitmap.width,bitmap.height)
+  );
+
   const canvas = document.createElement("canvas");
+
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
+
   const ctx = canvas.getContext("2d");
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
   bitmap.close();
 
-  return canvas.toDataURL("image/jpeg", 0.75);
+  return canvas.toDataURL("image/jpeg",0.75);
 }
 
-document.getElementById("mediaInput").addEventListener("change", async event => {
+document.getElementById("mediaInput").addEventListener("change",async event => {
   const files = Array.from(event.target.files || []);
   event.target.value = "";
 
   for (const file of files) {
+
     if (file.type.startsWith("image/")) {
+
       if (usage.photos + selectedPhotos.length >= usage.photoLimit) {
         alert("Daily photo limit reached.");
         continue;
       }
-      if (selectedPhotos.length >= 5) {
-        alert("You can attach up to 5 photos in one message.");
+
+      if (selectedPhotos.length >= 3) {
+        alert("You can attach up to 3 photos in one message.");
         break;
       }
+
       selectedPhotos.push(file);
-    } else if (file.type === "video/mp4" || file.type === "video/webm") {
+
+    } else if (
+      file.type === "video/mp4" ||
+      file.type === "video/webm"
+    ) {
+
       if (usage.videos + selectedVideos.length >= usage.videoLimit) {
         alert("Daily video selection limit reached.");
         continue;
       }
+
       if (file.size > 25 * 1024 * 1024) {
         alert(file.name + " is over 25 MB.");
         continue;
       }
+
       selectedVideos.push(file);
+
     } else {
       alert("Please choose an image, MP4 or WebM video.");
     }
   }
+
   renderMediaPreview();
 });
 
@@ -325,14 +667,18 @@ function renderMediaPreview() {
   selectedPhotos.forEach((file,index) => {
     const box = document.createElement("div");
     box.className = "preview";
+
     const img = document.createElement("img");
     img.src = URL.createObjectURL(file);
+
     const remove = document.createElement("button");
     remove.textContent = "×";
+
     remove.onclick = () => {
       selectedPhotos.splice(index,1);
       renderMediaPreview();
     };
+
     box.append(img,remove);
     el.appendChild(box);
   });
@@ -340,15 +686,19 @@ function renderMediaPreview() {
   selectedVideos.forEach((file,index) => {
     const box = document.createElement("div");
     box.className = "preview";
+
     const video = document.createElement("video");
     video.src = URL.createObjectURL(file);
     video.muted = true;
+
     const remove = document.createElement("button");
     remove.textContent = "×";
+
     remove.onclick = () => {
       selectedVideos.splice(index,1);
       renderMediaPreview();
     };
+
     box.append(video,remove);
     el.appendChild(box);
   });
@@ -357,6 +707,7 @@ function renderMediaPreview() {
 async function sendMessage() {
   const input = document.getElementById("messageInput");
   const sendButton = document.getElementById("sendButton");
+
   const text = input.value.trim();
 
   if (!text && !selectedPhotos.length && !selectedVideos.length) return;
@@ -365,6 +716,7 @@ async function sendMessage() {
     alert("Daily photo limit reached.");
     return;
   }
+
   if (usage.videos + selectedVideos.length > usage.videoLimit) {
     alert("Daily video selection limit reached.");
     return;
@@ -372,23 +724,32 @@ async function sendMessage() {
 
   const photoFiles = [...selectedPhotos];
   const videoFiles = [...selectedVideos];
+
   selectedPhotos = [];
   selectedVideos = [];
+
   renderMediaPreview();
 
   let userContent = text || "Please look at the attached photo.";
+
   if (videoFiles.length) {
     userContent += `\n\nI selected ${videoFiles.length} video(s), but their contents have not been uploaded or analyzed.`;
   }
 
   const chat = currentChat();
-  chat.messages.push({role:"user",content:userContent});
+  if (!chat) return;
+
+  chat.messages.push({
+    role:"user",
+    content:userContent
+  });
 
   if (chat.title === "New conversation") {
     chat.title = (text || "Media upload").slice(0,30);
   }
 
   input.value = "";
+
   saveChats();
   renderMessages();
 
@@ -399,9 +760,14 @@ async function sendMessage() {
     let content = userContent;
 
     if (photoFiles.length) {
-      content = [{type:"text",text:userContent}];
+      content = [{
+        type:"text",
+        text:userContent
+      }];
+
       for (const file of photoFiles) {
         const dataUrl = await compressImage(file);
+
         content.push({
           type:"image_url",
           image_url:{url:dataUrl}
@@ -413,10 +779,14 @@ async function sendMessage() {
       if (msg.role === "user" && index === arr.length - 1) {
         return {role:"user",content};
       }
-      return {role:msg.role === "assistant" ? "assistant" : "user",content:msg.content};
+
+      return {
+        role:msg.role === "assistant" ? "assistant" : "user",
+        content:msg.content
+      };
     });
 
-    const response = await fetch(API_URL, {
+    const response = await fetch(API_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
@@ -430,30 +800,41 @@ async function sendMessage() {
     });
 
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Request failed.");
 
-    chat.messages.push({role:"assistant",content:data.reply});
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed.");
+    }
+
+    chat.messages.push({
+      role:"assistant",
+      content:data.reply
+    });
+
     if (data.usage) {
       usage = data.usage;
       updateUsageDisplay();
     } else {
       await refreshUsage();
     }
-  } catch (error) {
+
+  } catch(error) {
+
     chat.messages.push({
       role:"assistant",
       content:"Sorry, something went wrong: " + error.message
     });
+
     await refreshUsage();
   }
 
   saveChats();
   renderMessages();
+
   sendButton.disabled = false;
   document.getElementById("status").textContent = "ONLINE";
 }
 
-document.getElementById("messageInput").addEventListener("keydown", event => {
+document.getElementById("messageInput").addEventListener("keydown",event => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     sendMessage();
@@ -467,5 +848,6 @@ if (localStorage.getItem(THEME_KEY) === "dark") {
 loadChats();
 refreshUsage();
 </script>
+
 </body>
 </html>
