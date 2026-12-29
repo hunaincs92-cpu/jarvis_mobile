@@ -15,129 +15,10 @@ body{
  background:linear-gradient(135deg,#f5f0ff,#edf7ff,#fff5fb);
  color:#39334c;
  min-height:100vh;
- transition:.3s;
+ transition:background .3s,color .3s;
 }
 
-button,input{font:inherit}
-button{cursor:pointer;border:0}
-
-.app{
- max-width:1250px;
- margin:auto;
- padding:18px;
-}
-
-.layout{
- display:flex;
- gap:18px;
- min-height:calc(100vh - 36px);
-}
-
-/* SIDEBAR */
-
-.sidebar{
- width:260px;
- flex-shrink:0;
- background:#ffffffb8;
- border:1px solid white;
- border-radius:22px;
- padding:16px;
- display:flex;
- flex-direction:column;
- box-shadow:0 10px 35px #b6a7d522;
-}
-
-.sidebarTop{
- display:flex;
- align-items:center;
- justify-content:space-between;
- margin-bottom:15px;
-}
-
-.sidebarTitle{
- font-size:16px;
- font-weight:bold;
- color:#8064d9;
-}
-
-.newChat{
- width:100%;
- padding:13px;
- border-radius:13px;
- background:#a993e9;
- color:white;
- font-weight:bold;
- margin-bottom:20px;
-}
-
-.historyLabel{
- font-size:11px;
- color:#9990ae;
- margin-bottom:10px;
- letter-spacing:1px;
-}
-
-.historyList{
- flex:1;
- overflow-y:auto;
- min-height:100px;
-}
-
-.historyItem{
- display:flex;
- align-items:center;
- gap:7px;
- margin-bottom:7px;
-}
-
-.historyOpen{
- flex:1;
- min-width:0;
- text-align:left;
- padding:12px;
- border-radius:12px;
- background:transparent;
- color:#554d6b;
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
- font-size:13px;
-}
-
-.historyOpen.active{
- background:#eee8ff;
- color:#7256bb;
- font-weight:bold;
-}
-
-.deleteChat{
- padding:9px;
- border-radius:10px;
- background:transparent;
- color:#aa8fae;
-}
-
-.deleteChat:hover{
- background:#ffe5ec;
- color:#d44d73;
-}
-
-.sidebarBottom{
- padding-top:12px;
- border-top:1px solid #eee8fb;
- font-size:11px;
- color:#9990ae;
- text-align:center;
-}
-
-/* MAIN */
-
-.main{
- flex:1;
- min-width:0;
- display:flex;
- flex-direction:column;
-}
+.app{max-width:950px;margin:auto;padding:22px}
 
 header{
  display:flex;
@@ -147,242 +28,109 @@ header{
  flex-wrap:wrap;
 }
 
-.brand{
- display:flex;
- align-items:center;
- gap:12px;
-}
+.brand{display:flex;align-items:center;gap:12px}
 
 .logo{
- width:48px;
- height:48px;
- border-radius:18px;
+ width:48px;height:48px;border-radius:18px;
  background:linear-gradient(135deg,#b9a1ff,#8dd9ed);
- display:grid;
- place-items:center;
- color:white;
- font-size:25px;
+ display:grid;place-items:center;color:white;font-size:25px;
  box-shadow:0 8px 25px #b9a1ff66;
 }
 
-h1{
- font-size:25px;
- margin:0;
- letter-spacing:3px;
-}
-
-.sub{
- font-size:12px;
- color:#9189a7;
- margin-top:5px;
-}
-
-.headerRight{
- display:flex;
- align-items:center;
- gap:10px;
- flex-wrap:wrap;
-}
-
-.status{
- font-size:11px;
- color:#7c70a1;
-}
-
-.status:before{
- content:"● ";
- color:#6ac9a5;
-}
-
-.themeButton,.menuButton{
- padding:10px 13px;
- border-radius:20px;
- background:#8064d9;
- color:white;
- font-size:12px;
- font-weight:bold;
-}
-
-.menuButton{display:none}
-
-/* WEATHER */
+h1{font-size:25px;margin:0;letter-spacing:3px}
+.sub{font-size:12px;color:#9189a7;margin-top:5px}
+.status{font-size:12px;color:#7c70a1}
+.status:before{content:"● ";color:#6ac9a5}
 
 .weather{
- margin-top:25px;
- padding:18px;
- border-radius:22px;
- background:#ffffffb8;
- border:1px solid white;
+ margin-top:28px;padding:20px;border-radius:25px;
+ background:#ffffffb8;border:1px solid #ffffff;
  box-shadow:0 10px 35px #b6a7d522;
+ transition:background .3s,border .3s;
 }
 
 .weatherTop{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- flex-wrap:wrap;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;
 }
 
-.weather h3{margin:0;font-size:14px}
+.weather h3{margin:0;font-size:15px}
+.temp{font-size:38px;font-weight:600;margin:15px 0 5px}
+.muted{color:#938ca5;font-size:13px}
 
-.temp{
- font-size:36px;
- font-weight:600;
- margin:12px 0 5px;
-}
+.searchbar{display:flex;gap:8px;margin-top:18px}
 
-.muted{
- color:#938ca5;
- font-size:12px;
-}
-
-.searchbar{
- display:flex;
- gap:8px;
- margin-top:15px;
+input,button{
+ border:0;outline:0;font-size:14px;border-radius:14px;padding:13px;
 }
 
 input{
- border:0;
- outline:0;
- background:#f4f0fb;
- color:#39334c;
- padding:13px;
- border-radius:13px;
- min-width:0;
+ background:#f4f0fb;flex:1;min-width:0;color:#39334c;
+ transition:background .3s,color .3s;
 }
 
-.searchbar input{flex:1}
-
-.searchbar button{
- background:#a993e9;
- color:white;
- padding:12px 18px;
- border-radius:13px;
+button{
+ cursor:pointer;background:#a993e9;color:white;
+ transition:background .3s,color .3s,transform .2s;
 }
 
-/* TOOLS */
+button:hover{filter:brightness(.97);transform:translateY(-1px)}
 
-.tools{
- display:flex;
- gap:8px;
- flex-wrap:wrap;
- margin-top:15px;
-}
+.tools{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
 
 .tools button{
- padding:11px 14px;
- border-radius:13px;
- background:white;
- color:#7868a4;
- border:1px solid #eee8fb;
- font-size:12px;
+ background:#fff;color:#7868a4;border:1px solid #eee8fb;
 }
-
-/* CHAT */
 
 .chat{
- margin-top:18px;
- background:#ffffffa8;
- border:1px solid white;
- border-radius:23px;
- padding:16px;
- flex:1;
- min-height:400px;
- display:flex;
- flex-direction:column;
+ margin-top:25px;background:#ffffffa8;border:1px solid white;
+ border-radius:25px;padding:18px;min-height:350px;
  box-shadow:0 10px 35px #b6a7d522;
+ transition:background .3s,border .3s;
 }
 
-.chatTop{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-bottom:14px;
- gap:10px;
-}
-
-.chatTitle{
- font-size:13px;
- color:#8b7bb5;
- font-weight:bold;
-}
-
-.chatName{
- font-size:11px;
- color:#aaa2b8;
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
- max-width:45%;
-}
+.chatTitle{font-size:14px;color:#8b7bb5;margin-bottom:15px}
 
 .messages{
- flex:1;
- min-height:280px;
- max-height:430px;
- overflow-y:auto;
- display:flex;
- flex-direction:column;
- gap:12px;
- padding:5px;
+ height:300px;overflow-y:auto;
+ display:flex;flex-direction:column;gap:12px;
 }
 
 .msg{
- padding:13px 16px;
- border-radius:18px;
- max-width:85%;
- line-height:1.5;
- font-size:14px;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
+ padding:13px 16px;border-radius:18px;max-width:85%;
+ line-height:1.5;font-size:14px;white-space:pre-wrap;
 }
 
-.user{
- align-self:flex-end;
- background:#e9e0ff;
-}
+.user{align-self:flex-end;background:#e9e0ff}
+.bot{align-self:flex-start;background:#e7f5fa}
 
-.bot{
- align-self:flex-start;
- background:#e7f5fa;
-}
+.composer{display:flex;gap:8px;margin-top:15px}
+.composer input{border-radius:18px}
+.send{width:52px;font-size:20px}
 
-.composer{
- display:flex;
- gap:8px;
- margin-top:15px;
-}
+.bottom{text-align:center;color:#aaa2b8;font-size:11px;margin:20px}
 
-.composer input{
- flex:1;
- border-radius:18px;
-}
-
-.send{
- width:52px;
- font-size:20px;
- border-radius:16px;
- background:#a993e9;
+/* DARK MODE BUTTON */
+.themeButton{
+ padding:10px 15px;
+ border-radius:20px;
+ background:#8064d9;
  color:white;
+ font-size:13px;
+ font-weight:bold;
+ border:0;
+ white-space:nowrap;
 }
 
-.bottom{
- text-align:center;
- color:#aaa2b8;
- font-size:11px;
- margin:15px;
-}
-
-/* DARK MODE */
-
+/* COMPLETE DARK THEME */
 body.dark-mode{
  background:linear-gradient(135deg,#090d19,#111a30,#171329);
  color:#edf0ff;
 }
 
-body.dark-mode .sidebar,
+body.dark-mode .sub{color:#a5a0c4}
+body.dark-mode .status{color:#c1b6ec}
+
 body.dark-mode .weather,
 body.dark-mode .chat{
  background:rgba(25,34,57,.94);
@@ -390,35 +138,28 @@ body.dark-mode .chat{
  box-shadow:0 10px 35px #0005;
 }
 
-body.dark-mode .sidebarTitle,
+body.dark-mode .weather h3,
 body.dark-mode .chatTitle{
  color:#c3b4ff;
 }
 
-body.dark-mode .historyOpen{
- color:#d5d8ed;
-}
-
-body.dark-mode .historyOpen.active{
- background:#303052;
- color:#d6c8ff;
-}
-
-body.dark-mode .sub,
-body.dark-mode .muted,
-body.dark-mode .chatName{
+body.dark-mode .muted{
  color:#a5aec5;
 }
 
-body.dark-mode .status{color:#c1b6ec}
+body.dark-mode .temp{
+ color:#f4f0ff;
+}
 
 body.dark-mode input{
  background:#101a2d;
- color:white;
+ color:#ffffff;
  border:1px solid #35435f;
 }
 
-body.dark-mode input::placeholder{color:#8b96ad}
+body.dark-mode input::placeholder{
+ color:#8b96ad;
+}
 
 body.dark-mode .tools button{
  background:#202a43;
@@ -433,125 +174,50 @@ body.dark-mode .msg.bot{
 
 body.dark-mode .msg.user{
  background:#59449a;
+ color:#ffffff;
+}
+
+body.dark-mode .send{
+ background:#8064d9;
  color:white;
 }
 
-body.dark-mode .sidebarBottom{
- border-color:#35405e;
- color:#858da5;
-}
-
-body.dark-mode .historyLabel,
 body.dark-mode .bottom{
  color:#858da5;
 }
 
-/* MOBILE */
+body.dark-mode .status:before{
+ color:#6ce0ae;
+}
 
-@media(max-width:750px){
-
- .app{padding:12px}
-
- .layout{gap:0}
-
- .sidebar{
-  position:fixed;
-  z-index:10;
-  top:0;
-  left:0;
-  bottom:0;
-  width:280px;
-  border-radius:0 20px 20px 0;
-  transform:translateX(-105%);
-  transition:transform .25s;
- }
-
- .sidebar.show{transform:translateX(0)}
-
- .menuButton{display:block}
-
- .main{width:100%}
-
- header{gap:10px}
-
- h1{font-size:21px}
-
- .sub{font-size:10px}
-
- .logo{width:42px;height:42px}
-
- .headerRight{gap:6px}
-
- .status{font-size:10px}
-
- .themeButton{padding:9px;font-size:11px}
-
- .weather{padding:15px}
-
- .chat{padding:12px;min-height:450px}
-
- .messages{min-height:300px;max-height:55vh}
-
- .msg{max-width:92%}
+@media(max-width:600px){
+ .app{padding:14px}
+ .chat{padding:13px}
+ .messages{height:45vh}
+ .weather{padding:16px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
-<div class="layout">
-
-<!-- HISTORY SIDEBAR -->
-
-<aside class="sidebar" id="sidebar">
-
- <div class="sidebarTop">
-  <div class="sidebarTitle">✦ WONDA CHATS</div>
-  <button class="deleteChat" onclick="closeSidebar()">✕</button>
- </div>
-
- <button class="newChat" onclick="newChat()">＋ New Chat</button>
-
- <div class="historyLabel">YOUR CONVERSATIONS</div>
-
- <div class="historyList" id="historyList"></div>
-
- <div class="sidebarBottom">
-  WONDA AI • YOUR CHAT HISTORY
- </div>
-
-</aside>
-
-<!-- MAIN CONTENT -->
-
-<main class="main">
 
 <header>
-
  <div class="brand">
-  <button class="menuButton" onclick="toggleSidebar()">☰</button>
-
   <div class="logo">✦</div>
-
   <div>
    <h1>WONDA</h1>
    <div class="sub">YOUR PEACEFUL AI COMPANION</div>
   </div>
  </div>
 
- <div class="headerRight">
+ <div style="display:flex;align-items:center;gap:12px">
   <div class="status" id="status">ONLINE</div>
-  <button class="themeButton" id="themeToggle"
-   onclick="toggleTheme()">🌙 Dark Mode</button>
+  <button class="themeButton" id="themeToggle" onclick="toggleTheme()">🌙 Dark Mode</button>
  </div>
-
 </header>
 
-<!-- WEATHER -->
-
 <section class="weather">
-
  <div class="weatherTop">
   <h3>☁ LIVE WEATHER</h3>
   <span class="muted" id="place">Your location</span>
@@ -564,10 +230,7 @@ body.dark-mode .bottom{
   <input id="city" placeholder="Enter city e.g. Karachi">
   <button onclick="getWeather()">Search</button>
  </div>
-
 </section>
-
-<!-- TOOLS -->
 
 <div class="tools">
  <button onclick="startListening()">🎙 Talk to Wonda</button>
@@ -575,32 +238,22 @@ body.dark-mode .bottom{
  <button onclick="getWeather()">🌤 Refresh Weather</button>
 </div>
 
-<!-- CHAT -->
-
 <section class="chat">
+ <div class="chatTitle">✦ CHAT WITH WONDA</div>
 
- <div class="chatTop">
-  <div class="chatTitle">✦ CHAT WITH WONDA</div>
-  <div class="chatName" id="chatName">New Chat</div>
+ <div class="messages" id="messages">
+  <div class="msg bot">Hello! I'm Wonda. 💜
+I'm here to help you. What would you like to know?</div>
  </div>
-
- <div class="messages" id="messages"></div>
 
  <div class="composer">
-  <input id="message"
-   placeholder="Message Wonda..."
+  <input id="message" placeholder="Message Wonda..."
    onkeydown="if(event.key==='Enter')sendMessage()">
-
-  <button class="send" id="sendButton"
-   onclick="sendMessage()">➤</button>
+  <button class="send" onclick="sendMessage()">➤</button>
  </div>
-
 </section>
 
-<div class="bottom">WONDA AI • MADE WITH CARE 💜</div>
-
-</main>
-</div>
+<div class="bottom">WONDA AI • MADE WITH CARE</div>
 </div>
 
 <script>
@@ -608,454 +261,139 @@ body.dark-mode .bottom{
 
 const API_URL="https://silent-night-a7f4.hunaincs92.workers.dev/";
 
-const STORAGE_KEY="wonda-chat-history-v1";
-const THEME_KEY="wonda-theme";
+let messages=[
+ {role:"system",content:
+ "You are WONDA, a peaceful, intelligent and friendly female AI assistant. Speak naturally in Roman Urdu or English according to the user. Be gentle, warm, calm, helpful and clear. Use emojis naturally. Never claim to know live information unless it is provided to you."}
+];
 
-const SYSTEM_PROMPT=
-"You are WONDA, a peaceful, intelligent and friendly female AI assistant. Speak naturally in Roman Urdu or English according to the user. Be gentle, warm, calm, helpful and clear. Use emojis naturally. Never claim to know live information unless it is provided to you.";
-
-let chats=[];
-let activeChatId=null;
-let sending=false;
-
-/* CHAT STORAGE */
-
-function saveChats(){
- try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
- }catch(e){
-  alert("Browser storage is full. Some old chats may need to be deleted.");
- }
+// DARK MODE
+function updateThemeButton(){
+ const dark=document.body.classList.contains("dark-mode");
+ document.getElementById("themeToggle").textContent=
+  dark?"☀️ Light Mode":"🌙 Dark Mode";
 }
 
-function createChatObject(){
- return {
-  id:Date.now().toString()+"-"+Math.random().toString(36).slice(2,8),
-  title:"New Chat",
-  updatedAt:Date.now(),
-  messages:[
-   {
-    role:"assistant",
-    content:"Hello! I'm Wonda. 💜\nI'm here to help you. What would you like to know?"
-   }
-  ]
- };
-}
-
-function getActiveChat(){
- return chats.find(c=>c.id===activeChatId);
-}
-
-/* INITIALIZE */
-
-function initialize(){
-
- try{
-  const saved=localStorage.getItem(STORAGE_KEY);
-  chats=saved?JSON.parse(saved):[];
- }catch(e){
-  chats=[];
- }
-
- if(!Array.isArray(chats))chats=[];
-
- chats=chats.filter(c=>
-  c && typeof c.id==="string" &&
-  Array.isArray(c.messages)
- );
-
- if(chats.length===0){
-  const chat=createChatObject();
-  chats.push(chat);
-  activeChatId=chat.id;
- }else{
-  activeChatId=chats[0].id;
- }
-
- saveChats();
-
- if(localStorage.getItem(THEME_KEY)==="dark"){
-  document.body.classList.add("dark-mode");
- }
-
+function toggleTheme(){
+ const dark=document.body.classList.toggle("dark-mode");
+ localStorage.setItem("wonda-theme",dark?"dark":"light");
  updateThemeButton();
- renderHistory();
- openChat(activeChatId);
-
 }
 
-/* NEW CHAT */
-
-function newChat(){
-
- const chat=createChatObject();
-
- chats.unshift(chat);
- activeChatId=chat.id;
-
- saveChats();
- renderHistory();
- openChat(chat.id);
-
- closeSidebar();
- document.getElementById("message").focus();
+// RESTORE SAVED THEME
+if(localStorage.getItem("wonda-theme")==="dark"){
+ document.body.classList.add("dark-mode");
 }
 
-/* OPEN CHAT */
-
-function openChat(id){
-
- const chat=chats.find(c=>c.id===id);
- if(!chat)return;
-
- activeChatId=id;
-
+// MESSAGE SYSTEM
+function addMessage(text,type){
  const box=document.getElementById("messages");
- box.innerHTML="";
-
- chat.messages.forEach(m=>{
-  addMessage(m.content,m.role==="user"?"user":"bot",false);
- });
-
- document.getElementById("chatName").textContent=chat.title;
-
- renderHistory();
-
- box.scrollTop=box.scrollHeight;
-}
-
-/* RENDER HISTORY */
-
-function renderHistory(){
-
- const list=document.getElementById("historyList");
- list.innerHTML="";
-
- chats.sort((a,b)=>b.updatedAt-a.updatedAt);
-
- chats.forEach(chat=>{
-
-  const item=document.createElement("div");
-  item.className="historyItem";
-
-  const open=document.createElement("button");
-  open.className="historyOpen"+
-   (chat.id===activeChatId?" active":"");
-
-  open.textContent="💬 "+chat.title;
-  open.title=chat.title;
-
-  open.onclick=()=>{
-   openChat(chat.id);
-   closeSidebar();
-  };
-
-  const del=document.createElement("button");
-  del.className="deleteChat";
-  del.textContent="🗑";
-  del.title="Delete conversation";
-
-  del.onclick=()=>{
-   deleteChat(chat.id);
-  };
-
-  item.appendChild(open);
-  item.appendChild(del);
-
-  list.appendChild(item);
-
- });
-
-}
-
-/* DELETE CHAT */
-
-function deleteChat(id){
-
- const chat=chats.find(c=>c.id===id);
- if(!chat)return;
-
- if(!confirm("Delete '"+chat.title+"' permanently?"))return;
-
- chats=chats.filter(c=>c.id!==id);
-
- if(chats.length===0){
-  const fresh=createChatObject();
-  chats.push(fresh);
-  activeChatId=fresh.id;
- }else if(activeChatId===id){
-  activeChatId=chats[0].id;
- }
-
- saveChats();
- renderHistory();
- openChat(activeChatId);
-
-}
-
-/* ADD MESSAGE */
-
-function addMessage(text,type,scroll=true){
-
- const box=document.getElementById("messages");
-
  const div=document.createElement("div");
  div.className="msg "+type;
  div.textContent=text;
-
  box.appendChild(div);
-
- if(scroll)box.scrollTop=box.scrollHeight;
-
+ box.scrollTop=box.scrollHeight;
  return div;
 }
 
-/* GENERATE CHAT TITLE */
-
-function generateTitle(text){
-
- let title=text.trim().replace(/\s+/g," ");
-
- if(title.length>30){
-  title=title.substring(0,30)+"...";
- }
-
- return title||"New Chat";
-}
-
-/* SEND MESSAGE */
-
+// AI CHAT
 async function sendMessage(){
-
- if(sending)return;
-
  const input=document.getElementById("message");
  const text=input.value.trim();
-
  if(!text)return;
 
- const chat=getActiveChat();
- if(!chat)return;
-
- sending=true;
- document.getElementById("sendButton").disabled=true;
-
  input.value="";
-
- addMessage(text,"user",true);
-
- chat.messages.push({
-  role:"user",
-  content:text
- });
-
- if(chat.title==="New Chat"){
-  chat.title=generateTitle(text);
- }
-
- chat.updatedAt=Date.now();
-
- saveChats();
- renderHistory();
-
- document.getElementById("chatName").textContent=chat.title;
- document.getElementById("status").textContent="THINKING";
+ addMessage(text,"user");
+ messages.push({role:"user",content:text});
 
  const loading=addMessage("Wonda is thinking...","bot");
+ document.getElementById("status").textContent="THINKING";
 
  try{
-
-  const conversation=[
-   {role:"system",content:SYSTEM_PROMPT},
-   ...chat.messages.slice(-20)
-  ];
-
   const response=await fetch(API_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    messages:conversation
-   })
+   body:JSON.stringify({messages:messages.slice(-20)})
   });
 
   const data=await response.json();
 
-  if(!response.ok){
-   throw new Error(data.error||"AI request failed");
-  }
+  if(!response.ok)throw new Error(data.error||"AI request failed");
 
   const answer=data.choices?.[0]?.message?.content;
-
   if(!answer)throw new Error("No response received");
 
   loading.textContent=answer;
-
-  chat.messages.push({
-   role:"assistant",
-   content:answer
-  });
-
-  chat.updatedAt=Date.now();
-
-  saveChats();
-  renderHistory();
-
+  messages.push({role:"assistant",content:answer});
   speak(answer);
 
   document.getElementById("status").textContent="ONLINE";
 
  }catch(error){
-
   loading.textContent="Sorry, connection issue: "+error.message;
-
   document.getElementById("status").textContent="CONNECTION ERROR";
-
- }finally{
-
-  sending=false;
-  document.getElementById("sendButton").disabled=false;
-  input.focus();
-
  }
-
 }
 
-/* DARK MODE */
-
-function updateThemeButton(){
-
- const dark=document.body.classList.contains("dark-mode");
-
- document.getElementById("themeToggle").textContent=
-  dark?"☀️ Light Mode":"🌙 Dark Mode";
-
-}
-
-function toggleTheme(){
-
- const dark=document.body.classList.toggle("dark-mode");
-
- localStorage.setItem(THEME_KEY,dark?"dark":"light");
-
- updateThemeButton();
-
-}
-
-/* SIDEBAR */
-
-function toggleSidebar(){
- document.getElementById("sidebar").classList.toggle("show");
-}
-
-function closeSidebar(){
- document.getElementById("sidebar").classList.remove("show");
-}
-
-/* VOICE OUTPUT */
-
+// VOICE OUTPUT
 async function speak(text){
-
- const clean=text
-  .replace(/[*#_`]/g,"")
-  .replace(/https?:\/\/\S+/g,"");
+ const clean=text.replace(/[*#_`]/g,"").replace(/https?:\/\/\S+/g,"");
 
  try{
-
   const response=await fetch(API_URL+"tts",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({text:clean})
   });
 
-  if(!response.ok)throw new Error("Voice request failed");
+  if(!response.ok){
+   const err=await response.text();
+   throw new Error(err);
+  }
 
   const blob=await response.blob();
-  const url=URL.createObjectURL(blob);
-  const audio=new Audio(url);
+  const audio=new Audio(URL.createObjectURL(blob));
 
-  audio.onended=()=>URL.revokeObjectURL(url);
-  audio.onerror=()=>URL.revokeObjectURL(url);
-
+  audio.onended=()=>URL.revokeObjectURL(audio.src);
   await audio.play();
 
  }catch(error){
   console.error("Wonda voice:",error);
  }
-
 }
 
-/* GOOGLE SEARCH */
-
+// GOOGLE SEARCH
 function googleSearch(){
-
  const q=prompt("What should Wonda search on Google?");
-
  if(q?.trim()){
-  window.open(
-   "https://www.google.com/search?q="+encodeURIComponent(q),
-   "_blank"
-  );
+  window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank");
  }
-
 }
 
-/* WEATHER */
-
+// WEATHER
 const weatherCodes={
- 0:"Clear sky",
- 1:"Mainly clear",
- 2:"Partly cloudy",
- 3:"Overcast",
- 45:"Foggy",
- 48:"Foggy",
- 51:"Light drizzle",
- 53:"Drizzle",
- 55:"Heavy drizzle",
- 61:"Light rain",
- 63:"Rain",
- 65:"Heavy rain",
- 71:"Light snow",
- 73:"Snow",
- 75:"Heavy snow",
- 80:"Rain showers",
- 81:"Rain showers",
- 82:"Heavy showers",
- 95:"Thunderstorm",
- 96:"Thunderstorm",
- 99:"Thunderstorm"
+ 0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",
+ 45:"Foggy",48:"Foggy",51:"Light drizzle",53:"Drizzle",
+ 55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",
+ 71:"Light snow",73:"Snow",75:"Heavy snow",
+ 80:"Rain showers",81:"Rain showers",82:"Heavy showers",
+ 95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"
 };
 
 async function getWeather(){
-
  const city=document.getElementById("city").value.trim();
 
  if(!city){
-
   if(navigator.geolocation){
-
    navigator.geolocation.getCurrentPosition(
-    p=>loadWeather(
-     p.coords.latitude,
-     p.coords.longitude,
-     "Your location"
-    ),
+    p=>loadWeather(p.coords.latitude,p.coords.longitude,"Your location"),
     ()=>loadCity("Karachi")
    );
-
-  }else{
-   loadCity("Karachi");
-  }
-
- }else{
-  loadCity(city);
- }
-
+  }else loadCity("Karachi");
+ }else loadCity(city);
 }
 
 async function loadCity(city){
-
  try{
-
   document.getElementById("condition").textContent="Finding city...";
 
   const geo=await fetch(
@@ -1064,31 +402,20 @@ async function loadCity(city){
   );
 
   const gd=await geo.json();
-
   if(!gd.results?.length)throw new Error("City not found");
 
   const p=gd.results[0];
 
-  await loadWeather(
-   p.latitude,
-   p.longitude,
-   p.name+", "+(p.country||"")
-  );
+  loadWeather(p.latitude,p.longitude,p.name+", "+(p.country||""));
 
  }catch(e){
-
   document.getElementById("condition").textContent=e.message;
-
  }
-
 }
 
 async function loadWeather(lat,lon,name){
-
  try{
-
-  document.getElementById("condition").textContent=
-   "Loading live weather...";
+  document.getElementById("condition").textContent="Loading live weather...";
 
   const r=await fetch(
    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`
@@ -1100,9 +427,7 @@ async function loadWeather(lat,lon,name){
   if(!w)throw new Error("Weather unavailable");
 
   document.getElementById("place").textContent=name;
-
-  document.getElementById("temp").textContent=
-   Math.round(w.temperature_2m)+"°C";
+  document.getElementById("temp").textContent=Math.round(w.temperature_2m)+"°C";
 
   document.getElementById("condition").textContent=
    (weatherCodes[w.weather_code]||"Current conditions")+
@@ -1111,21 +436,13 @@ async function loadWeather(lat,lon,name){
    " • Wind "+w.wind_speed_10m+" km/h";
 
  }catch(e){
-
-  document.getElementById("condition").textContent=
-   "Weather unavailable: "+e.message;
-
+  document.getElementById("condition").textContent="Weather unavailable: "+e.message;
  }
-
 }
 
-/* VOICE INPUT */
-
+// VOICE INPUT
 function startListening(){
-
- const Speech=
-  window.SpeechRecognition||
-  window.webkitSpeechRecognition;
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 
  if(!Speech){
   alert("Voice input is not supported in this browser.");
@@ -1133,43 +450,25 @@ function startListening(){
  }
 
  const rec=new Speech();
-
  rec.lang="en-US";
  rec.interimResults=false;
 
- rec.onstart=()=>{
-  document.getElementById("status").textContent="LISTENING";
- };
+ rec.onstart=()=>document.getElementById("status").textContent="LISTENING";
 
  rec.onresult=e=>{
-
-  document.getElementById("message").value=
-   e.results[0][0].transcript;
-
+  document.getElementById("message").value=e.results[0][0].transcript;
   sendMessage();
-
  };
 
- rec.onerror=()=>{
-  document.getElementById("status").textContent="ONLINE";
- };
-
- rec.onend=()=>{
-  if(!sending){
-   document.getElementById("status").textContent="ONLINE";
-  }
- };
+ rec.onerror=()=>document.getElementById("status").textContent="ONLINE";
+ rec.onend=()=>document.getElementById("status").textContent="ONLINE";
 
  rec.start();
-
 }
 
-/* START */
-
-initialize();
+// START WEATHER
 getWeather();
 
 </script>
-
 </body>
 </html>
