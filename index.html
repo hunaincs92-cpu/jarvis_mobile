@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,14 +47,38 @@ body {
 }
 
 .sidebar {
+  position:fixed;
+  top:0;
+  bottom:0;
+  left:0;
+  z-index:1001;
   width:270px;
-  flex-shrink:0;
+  max-width:85vw;
   background:var(--panel);
   border-right:1px solid var(--border);
+  box-shadow:0 12px 40px rgba(0,0,0,.22);
   padding:15px;
   display:flex;
   flex-direction:column;
   gap:12px;
+  transform:translateX(-110%);
+  transition:transform .22s ease;
+}
+
+.sidebar.open {
+  transform:translateX(0);
+}
+
+.history-backdrop {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:rgba(0,0,0,.48);
+}
+
+.history-backdrop.show {
+  display:block;
 }
 
 .brand {
@@ -406,36 +429,37 @@ input[type=file] { display:none; }
   }
 
   .sidebar {
-    width:115px;
-    padding:8px;
+    width:270px;
+    max-width:85vw;
+    padding:15px;
   }
 
   .brand {
-    font-size:19px;
-    text-align:center;
+    font-size:25px;
+    text-align:left;
   }
 
   .sidebar .side-text {
-    display:none;
+    display:inline;
   }
 
   .sidebar > button {
-    padding:10px 4px;
-    font-size:12px;
+    padding:11px 14px;
+    font-size:14px;
   }
 
   .history-item {
-    padding:4px;
+    padding:8px;
   }
 
   .history-open {
-    font-size:11px;
-    padding:7px 2px;
+    font-size:14px;
+    padding:9px 7px;
   }
 
   .delete-chat {
-    font-size:11px;
-    padding:7px 2px;
+    font-size:13px;
+    padding:8px;
   }
 
   .messages { padding:14px; }
@@ -505,7 +529,9 @@ input[type=file] { display:none; }
         </button>
 
         <span id="status">ONLINE</span>
-        <button class="secondary" onclick="toggleTheme()">◐</button>
+        <button class="secondary" onclick="newChat()" title="Start a new chat">＋ New</button>
+        <button class="secondary" id="historyToggle" onclick="toggleHistory()" aria-expanded="false" title="Show chat history">☰ History</button>
+        <button class="secondary" onclick="toggleTheme()" title="Toggle dark mode">◐</button>
       </div>
     </header>
 
@@ -550,6 +576,8 @@ input[type=file] { display:none; }
 
   </main>
 </div>
+
+<div class="history-backdrop" id="historyBackdrop" onclick="closeHistory()"></div>
 
 <!-- INSTAGRAM HELPER -->
 
@@ -630,6 +658,30 @@ if (!deviceId) {
   localStorage.setItem(DEVICE_KEY,deviceId);
 }
 
+/* HISTORY DRAWER */
+
+function toggleHistory() {
+  const sidebar = document.querySelector(".sidebar");
+  const backdrop = document.getElementById("historyBackdrop");
+  const button = document.getElementById("historyToggle");
+  const isOpen = sidebar.classList.toggle("open");
+
+  backdrop.classList.toggle("show", isOpen);
+  button.setAttribute("aria-expanded", String(isOpen));
+  button.textContent = isOpen ? "✕ Close" : "☰ History";
+}
+
+function closeHistory() {
+  const sidebar = document.querySelector(".sidebar");
+  const backdrop = document.getElementById("historyBackdrop");
+  const button = document.getElementById("historyToggle");
+
+  sidebar.classList.remove("open");
+  backdrop.classList.remove("show");
+  button.setAttribute("aria-expanded", "false");
+  button.textContent = "☰ History";
+}
+
 /* CHAT HISTORY */
 
 function loadChats() {
@@ -658,6 +710,7 @@ function saveChats() {
 }
 
 function newChat() {
+  closeHistory();
   const chat = {
     id:makeId(),
     title:"New conversation",
@@ -665,87 +718,72 @@ function newChat() {
       role:"assistant",
       content:"Hello! I'm Wonda. 💜 I'm here to help you. What would you like to talk about?"
     }]
-  };
-
-  chats.unshift(chat);
+  };  chats.unshift(chat);
   activeChatId = chat.id;
-
   saveChats();
   renderMessages();
 }
 
 function currentChat() {
-  return chats.find(c => c.id === activeChatId);
+  return chats.find(chat => chat.id === activeChatId);
 }
 
 function openChat(id) {
+  closeHistory();
   activeChatId = id;
   renderHistory();
   renderMessages();
 }
 
 function deleteChat(id) {
-  const chat = chats.find(c => c.id === id);
+  const chat = chats.find(item => item.id === id);
   if (!chat) return;
 
-  if (!confirm("Are you sure you want to delete this chat?")) {
+  if (!confirm("Delete this conversation?")) return;
+
+  chats = chats.filter(item => item.id !== id);
+
+  if (!chats.length) {
+    newChat();
     return;
   }
 
-  chats = chats.filter(c => c.id !== id);
-
   if (activeChatId === id) {
-    activeChatId = null;
+    activeChatId = chats[0].id;
   }
 
-  if (chats.length === 0) {
-    newChat();
-  } else {
-    if (!activeChatId) {
-      activeChatId = chats[0].id;
-    }
-
-    saveChats();
-    renderMessages();
-  }
+  saveChats();
+  renderHistory();
+  renderMessages();
 }
 
 function renderHistory() {
-  const history = document.getElementById("history");
-  history.innerHTML = "";
+  const el = document.getElementById("history");
+  el.innerHTML = "";
 
   chats.forEach(chat => {
     const item = document.createElement("div");
     item.className = "history-item";
 
-    const openButton = document.createElement("button");
-    openButton.className = "history-open";
+    const open = document.createElement("button");
+    open.className =
+      "history-open" +
+      (chat.id === activeChatId ? " active" : "");
 
-    if (chat.id === activeChatId) {
-      openButton.classList.add("active");
-    }
+    open.textContent = chat.title || "New conversation";
+    open.onclick = () => openChat(chat.id);
 
-    openButton.textContent = "💬 " + chat.title;
-    openButton.title = chat.title;
-    openButton.onclick = () => openChat(chat.id);
+    const del = document.createElement("button");
+    del.className = "delete-chat";
+    del.textContent = "Delete";
+    del.onclick = () => deleteChat(chat.id);
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-chat";
-    deleteButton.textContent = "🗑 DELETE";
-    deleteButton.type = "button";
-
-    deleteButton.onclick = event => {
-      event.stopPropagation();
-      deleteChat(chat.id);
-    };
-
-    item.appendChild(openButton);
-    item.appendChild(deleteButton);
-    history.appendChild(item);
+    item.append(open,del);
+    el.appendChild(item);
   });
 }
 
-/* RENDER MESSAGES */
+/* MESSAGE RENDERING */
 
 function renderMessages() {
   const el = document.getElementById("messages");
@@ -755,161 +793,126 @@ function renderMessages() {
   if (!chat) return;
 
   chat.messages.forEach(msg => {
-    const div = document.createElement("div");
-
-    div.className = "message " +
+    const bubble = document.createElement("div");
+    bubble.className =
+      "message " +
       (msg.role === "user" ? "user" : "bot");
 
     if (msg.type === "image") {
-
-      const caption = document.createElement("div");
-      caption.textContent =
-        msg.content || "Here's your generated image! 💜";
-
-      div.appendChild(caption);
+      bubble.textContent = msg.content || "";
 
       if (msg.pending) {
         const loading = document.createElement("div");
         loading.className = "image-loading";
-        loading.textContent = "🎨 Creating your image...";
-        div.appendChild(loading);
+        loading.textContent = "Creating your image...";
+        bubble.appendChild(loading);
+      }
 
-      } else if (msg.failed) {
+      if (msg.failed) {
         const error = document.createElement("div");
         error.className = "image-error";
-        error.textContent = msg.error ||
-          "Image could not load. Please try again later.";
+        error.textContent = msg.error || "Image generation failed.";
+        bubble.appendChild(error);
+      }
 
-        div.appendChild(error);
-
-      } else if (msg.url) {
-
+      if (msg.url && !msg.failed) {
         const img = document.createElement("img");
-
         img.className = "generated-image";
+        img.alt = "Image generated by Wonda";
         img.src = msg.url;
-        img.alt = "WONDA generated image";
-        img.loading = "lazy";
 
         img.onload = () => {
-          if (msg.pending) {
-            msg.pending = false;
-            saveChats();
-          }
+          msg.pending = false;
+          saveChats();
+          renderMessages();
         };
 
         img.onerror = () => {
-          if (msg.failed) return;
-
           msg.pending = false;
           msg.failed = true;
-          msg.error =
-            "Image service failed or its free limit was reached. Please try again later.";
-
+          msg.error = "Image service is unavailable. Please try again later.";
           saveChats();
-
-          if (activeChatId === chat.id) {
-            renderMessages();
-          }
+          renderMessages();
         };
 
-        img.onclick = () => {
-          window.open(
-            msg.url,
-            "_blank",
-            "noopener,noreferrer"
-          );
-        };
-
-        div.appendChild(img);
+        bubble.appendChild(img);
       }
 
     } else {
-
-      div.textContent =
-        typeof msg.content === "string"
-          ? msg.content
-          : "[Message with attachment]";
+      bubble.textContent = msg.content || "";
     }
 
-    el.appendChild(div);
+    el.appendChild(bubble);
   });
 
   el.scrollTop = el.scrollHeight;
 }
 
-/* DARK MODE */
+/* THEME */
 
 function toggleTheme() {
   document.body.classList.toggle("dark");
 
   localStorage.setItem(
     THEME_KEY,
-    document.body.classList.contains("dark")
-      ? "dark"
-      : "light"
+    document.body.classList.contains("dark") ? "dark" : "light"
   );
 }
 
-/* IMAGE MODE BUTTON */
+/* IMAGE MODE */
 
 function toggleImageMode() {
   imageMode = !imageMode;
 
   const button = document.getElementById("imageModeButton");
   const input = document.getElementById("messageInput");
-  const hint = document.getElementById("composerHint");
 
   button.classList.toggle("active",imageMode);
 
-  if (imageMode) {
-    input.placeholder = "Describe the image you want...";
-    hint.textContent =
-      "🎨 Image mode ON · Write a prompt and press Send.";
-  } else {
-    input.placeholder = "Message Wonda...";
-    hint.textContent =
-      "Photos: max 8/day · Videos: max 7/day · Resets at midnight Pakistan time.";
-  }
+  input.placeholder = imageMode
+    ? "Describe the image you want Wonda to create..."
+    : "Message Wonda...";
+
+  document.getElementById("composerHint").textContent =
+    imageMode
+      ? "Image mode is ON. Describe the image and press Send."
+      : "Photos: max 8/day · Videos: max 7/day · Resets at midnight Pakistan time.";
 }
 
-/* USAGE COUNTER */
+/* USAGE */
 
 function updateUsageDisplay() {
   document.getElementById("usage").textContent =
-    `📷 Photos: ${usage.photos}/${usage.photoLimit} · 🎥 Videos: ${usage.videos}/${usage.videoLimit}`;
+    `Photos used: ${usage.photos}/${usage.photoLimit} · ` +
+    `Videos selected: ${usage.videos}/${usage.videoLimit}`;
 }
 
 async function refreshUsage() {
   try {
-    const res = await fetch(API_URL + "usage", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({deviceId})
-    });
+    const response = await fetch(API_URL + "?deviceId=" + encodeURIComponent(deviceId));
 
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(data.error || "Usage check failed");
+    if (!response.ok) {
+      throw new Error("Usage request failed.");
     }
 
-    usage = data;
-    updateUsageDisplay();
+    const data = await response.json();
 
-  } catch (err) {
+    if (data.usage) {
+      usage = data.usage;
+    }
+
+  } catch {
     document.getElementById("usage").textContent =
-      "Upload counter unavailable: " + err.message;
+      "Upload usage unavailable.";
+    return;
   }
+
+  updateUsageDisplay();
 }
 
 /* IMAGE COMPRESSION */
 
 async function compressImage(file) {
-  if (file.size > 12 * 1024 * 1024) {
-    throw new Error(file.name + " is over 12 MB.");
-  }
-
   const bitmap = await createImageBitmap(file);
 
   const scale = Math.min(
@@ -1337,6 +1340,12 @@ document.getElementById("igPanel").addEventListener("click",function(event) {
   if (event.target === this) {
     closeInstagramHelper();
   }
+});
+
+/* CLOSE HISTORY WITH ESCAPE */
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeHistory();
 });
 
 /* ENTER TO SEND */
